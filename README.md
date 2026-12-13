@@ -165,3 +165,7 @@ Controls/     ExpanderCard, RevealPanel, AnimatedImage, TransitionContentControl
 Converters/   dönüştürücüler
 Assets/Images 48 bileşen görseli (exe içine gömülür)
 ```
+
+## Lisans
+
+[MIT](LICENSE) lisansıyla yayımlanmıştır: herkes ücretsiz kullanabilir, değiştirebilir ve dağıtabilir; yazılım "olduğu gibi" sunulur, garanti verilmez.
