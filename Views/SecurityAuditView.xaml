@@ -1,0 +1,109 @@
+<UserControl x:Class="WinMasterPro.Views.SecurityAuditView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:WinMasterPro.Controls">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,14">
+            <c:AnimatedImage DockPanel.Dock="Left" Width="92" Height="92" Margin="0,0,8,0" Source="pack://application:,,,/Assets/Images/kalkan.png" />
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Güvenlik Denetimi" Style="{StaticResource PageTitle}" />
+                <TextBlock Style="{StaticResource PageSubtitle}"
+                           Text="Virüs koruması, güvenlik duvarı, güncellemeler, kullanıcı hesapları, uzaktan erişim ve disk şifrelemesi tek taramada denetlenir. Bu sayfa yalnızca okur; hiçbir ayarı kendisi değiştirmez." />
+            </StackPanel>
+        </DockPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+            <StackPanel>
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Left" Margin="6,0,22,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ScoreText}" Style="{StaticResource BigNumber}" HorizontalAlignment="Center" />
+                            <TextBlock Text="güvenlik puanı / 100" Style="{StaticResource Muted}" FontSize="12" HorizontalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ui:ProgressRing IsIndeterminate="True" Width="22" Height="22" Margin="0,0,10,0"
+                                             Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}" />
+                            <ui:Button Content="Yeniden Denetle" Appearance="Primary" Icon="{ui:SymbolIcon ArrowSync24}" Command="{Binding ScanCommand}" />
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" FontSize="14.5" />
+                            <WrapPanel Margin="0,10,0,0">
+                                <ui:Button Content="Hızlı Virüs Taraması Başlat" Margin="0,0,8,6" Icon="{ui:SymbolIcon Search24}" Command="{Binding QuickScanCommand}" />
+                                <ui:Button Content="Defender Tanımlarını Güncelle" Margin="0,0,8,6" Command="{Binding UpdateSignaturesCommand}" />
+                                <ui:Button Content="Windows Güvenliği" Margin="0,0,8,6" Command="{Binding OpenWindowsSecurityCommand}" />
+                                <ui:Button Content="Windows Update" Margin="0,0,8,6" Command="{Binding OpenWindowsUpdateCommand}" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <ItemsControl ItemsSource="{Binding Groups}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <c:ExpanderCard Title="{Binding Name}" Subtitle="{Binding Subtitle}" HeroText="{Binding Description}"
+                                            Image="{Binding Image, Converter={StaticResource ImageKey}}"
+                                            IsExpanded="{Binding IsExpanded, Mode=TwoWay}">
+                                <ItemsControl ItemsSource="{Binding Items}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <c:ExpanderCard Style="{StaticResource ItemCard}" Title="{Binding Title}"
+                                                            Image="{Binding Image, Converter={StaticResource ImageKey}}">
+                                                <c:ExpanderCard.Header>
+                                            <Border Style="{StaticResource StateBadge}">
+                                                <TextBlock Text="{Binding BadgeText}" Style="{StaticResource StateBadgeText}" />
+                                            </Border>
+                                        </c:ExpanderCard.Header>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" />
+                                                    <TextBlock Text="Ne yapmalı?" FontWeight="SemiBold" Margin="0,10,0,2" Foreground="{StaticResource SuccessBrush}"
+                                                               Visibility="{Binding Steps, Converter={StaticResource NullToVis}}" />
+                                                    <TextBlock Text="{Binding Steps}" Style="{StaticResource Muted}" TextWrapping="Wrap"
+                                                               Visibility="{Binding Steps, Converter={StaticResource NullToVis}}" />
+                                                    <ui:Button Content="{Binding ActionText}" Appearance="Primary" Margin="0,10,0,0" HorizontalAlignment="Left"
+                                                               Visibility="{Binding HasAction, Converter={StaticResource BoolToVis}}"
+                                                               Command="{Binding DataContext.RunItemActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                </StackPanel>
+                                            </c:ExpanderCard>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </c:ExpanderCard>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="2,8,0,0"
+                           Text="Puan, denetlenen ayarların ne kadarının yerinde olduğunu gösterir; bilgisayarın 'ele geçirilemez' olduğu anlamına gelmez ve bir virüs taramasının yerini tutmaz. 'BİLGİ' etiketli satırlar puana katılmaz. Açık portlar ve modem güvenliği Ağ &amp; İnternet Merkezi sekmesindedir." />
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Terminal -->
+        <c:ExpanderCard Grid.Row="2"
+                        Margin="0,10,0,0"
+                        Title="İşlem Terminali"
+                        Subtitle="{Binding RunningTitle}"
+                        Image="pack://application:,,,/Assets/Images/terminal.png"
+                        ImageSize="34"
+                        ShowHero="False"
+                        IsExpanded="{Binding IsTerminalOpen, Mode=TwoWay}">
+            <c:ExpanderCard.Header>
+                <StackPanel Orientation="Horizontal">
+                    <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" Margin="0,0,10,0"
+                                     Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}" />
+                    <ui:Button Content="İptal Et" Appearance="Danger" Margin="0,0,6,0"
+                               IsEnabled="{Binding IsRunning}" Command="{Binding CancelCommand}" />
+                    <ui:Button Content="Temizle" Command="{Binding ClearConsoleCommand}" />
+                </StackPanel>
+            </c:ExpanderCard.Header>
+            <TextBox Style="{StaticResource Terminal}" Text="{Binding Console.Text, Mode=OneWay}" />
+        </c:ExpanderCard>
+
+        <TextBlock Grid.Row="3" Text="{Binding Status}" Style="{StaticResource StatusText}" />
+    </Grid>
+</UserControl>

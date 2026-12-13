@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <RootNamespace>WinMasterPro</RootNamespace>
+    <AssemblyName>WinMasterPro</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>1.8.0</Version>
+    <Product>WinMaster Pro</Product>
+    <Company>BY5</Company>
+    <Description>Windows ince ayar, başlangıç analizi, onarım ve temizlik aracı</Description>
+    <SatelliteResourceLanguages>tr;en</SatelliteResourceLanguages>
+    <!-- Windows dışı bir makinede (CI) derlemeye izin verir; Windows'ta etkisi yoktur. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="System.Management" Version="8.0.0" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="8.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Kategori / bileşen görselleri (exe içine gömülür) -->
+    <Resource Include="Assets\Images\*.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Data\*.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,190 @@
+<UserControl x:Class="WinMasterPro.Views.FilesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:WinMasterPro.Controls">
+    <UserControl.Resources>
+        <!-- Bir kümenin içindeki tek dosya satırı: seçim kutusu, önizleme, ad, yol ve konum düğmesi -->
+        <DataTemplate x:Key="FileRow">
+            <Border Background="{StaticResource InsetBrush}" CornerRadius="6" Padding="10,7" Margin="0,0,0,5">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <CheckBox Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,0"
+                              ToolTip="Silinecekler arasına ekle"
+                              IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                    <Image Grid.Column="1" Source="{Binding Path, Converter={StaticResource Thumbnail}}"
+                           MaxWidth="96" MaxHeight="72" Margin="0,0,12,0" VerticalAlignment="Center"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Summary}" Style="{StaticResource Mono}" Opacity="0.7" FontSize="11.5" />
+                    </StackPanel>
+                    <ui:Button Grid.Column="3" Content="Konumu Aç" VerticalAlignment="Center" Margin="10,0,0,0"
+                               Icon="{ui:SymbolIcon FolderOpen24}"
+                               Command="{Binding DataContext.OpenLocationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                               CommandParameter="{Binding}" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- Bir çift dosya / benzer resim kümesi -->
+        <DataTemplate x:Key="SetCard">
+            <c:ExpanderCard Style="{StaticResource ItemCard}"
+                            Title="{Binding Title}"
+                            Subtitle="{Binding Subtitle}"
+                            Image="{Binding Image, Converter={StaticResource ImageKey}}">
+                <ItemsControl ItemsSource="{Binding Files}" ItemTemplate="{StaticResource FileRow}" />
+            </c:ExpanderCard>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,14">
+            <c:AnimatedImage DockPanel.Dock="Left" Width="92" Height="92" Margin="0,0,8,0" Source="pack://application:,,,/Assets/Images/kopya.png" />
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Çift Dosya &amp; Resim Bulucu" Style="{StaticResource PageTitle}" />
+                <TextBlock Style="{StaticResource PageSubtitle}"
+                           Text="Aynı dosyanın kopyalarını, birbirine benzeyen resimleri ve en çok yer kaplayan dosyaları bulun. Hiçbir şey kendiliğinden silinmez; seçtikleriniz Geri Dönüşüm Kutusu'na taşınır." />
+            </StackPanel>
+        </DockPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+            <StackPanel>
+                <TextBlock Text="NEREDE ARANSIN" Style="{StaticResource SectionLabel}" Margin="2,0,0,8" />
+
+                <c:ExpanderCard Title="Taranacak Klasörler"
+                                Subtitle="{Binding FoldersSubtitle}"
+                                Image="pack://application:,,,/Assets/Images/gezgin.png"
+                                IsExpanded="True">
+                    <c:ExpanderCard.Header>
+                        <ui:Button Content="Klasör Ekle" Appearance="Primary" Icon="{ui:SymbolIcon FolderOpen24}"
+                                   Command="{Binding AddFolderCommand}" />
+                    </c:ExpanderCard.Header>
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Folders}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,0,0,5">
+                                        <ui:Button DockPanel.Dock="Right" Content="Çıkar"
+                                                   Command="{Binding DataContext.RemoveFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                   CommandParameter="{Binding}" />
+                                        <TextBlock Text="{Binding}" Style="{StaticResource Mono}" VerticalAlignment="Center" FontSize="13" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <WrapPanel Margin="0,6,0,0">
+                            <TextBlock Text="Hızlı ekle:" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,6" />
+                            <ui:Button Content="Resimler" Margin="0,0,6,6" Command="{Binding AddQuickFolderCommand}" CommandParameter="pictures" />
+                            <ui:Button Content="İndirilenler" Margin="0,0,6,6" Command="{Binding AddQuickFolderCommand}" CommandParameter="downloads" />
+                            <ui:Button Content="Belgeler" Margin="0,0,6,6" Command="{Binding AddQuickFolderCommand}" CommandParameter="documents" />
+                            <ui:Button Content="Masaüstü" Margin="0,0,6,6" Command="{Binding AddQuickFolderCommand}" CommandParameter="desktop" />
+                            <ui:Button Content="Videolar" Margin="0,0,6,6" Command="{Binding AddQuickFolderCommand}" CommandParameter="videos" />
+                            <ui:Button Content="Müzik" Margin="0,0,6,6" Command="{Binding AddQuickFolderCommand}" CommandParameter="music" />
+                        </WrapPanel>
+                        <CheckBox Content="Alt klasörleri de tara" Margin="0,4,0,0"
+                                  IsChecked="{Binding IncludeSubfolders, Mode=TwoWay}" />
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <TextBlock Text="NE ARANSIN" Style="{StaticResource SectionLabel}" />
+
+                <!-- ===================== ÇİFT DOSYALAR ===================== -->
+                <c:ExpanderCard Title="Çift Dosyalar"
+                                Subtitle="{Binding Duplicates.Subtitle}"
+                                Image="pack://application:,,,/Assets/Images/kopya.png"
+                                IsExpanded="{Binding Duplicates.IsExpanded, Mode=TwoWay}">
+                    <c:ExpanderCard.Header>
+                        <ui:Button Content="Çift Dosyaları Tara" Appearance="Primary" Icon="{ui:SymbolIcon Search24}"
+                                   IsEnabled="{Binding IsIdle}"
+                                   Command="{Binding ScanDuplicatesCommand}" />
+                    </c:ExpanderCard.Header>
+                    <StackPanel>
+                        <WrapPanel Margin="0,0,0,8">
+                            <ComboBox Width="250" Margin="0,0,8,6" ItemsSource="{Binding FilterOptions}" SelectedIndex="{Binding FilterIndex, Mode=TwoWay}" />
+                            <ComboBox Width="190" Margin="0,0,8,6" ItemsSource="{Binding MinSizeOptions}" SelectedIndex="{Binding MinSizeIndex, Mode=TwoWay}" />
+                        </WrapPanel>
+                        <WrapPanel Margin="0,0,0,8" DataContext="{Binding Duplicates}">
+                            <ui:Button Content="En Eskiyi Koru, Diğerlerini Seç" Margin="0,0,8,6" Command="{Binding KeepOldestCommand}" />
+                            <ui:Button Content="En Yeniyi Koru, Diğerlerini Seç" Margin="0,0,8,6" Command="{Binding KeepNewestCommand}" />
+                            <ui:Button Content="Seçimi Temizle" Margin="0,0,8,6" Command="{Binding ClearSelectionCommand}" />
+                            <ui:Button Content="Seçilenleri Geri Dönüşüm Kutusuna Taşı" Appearance="Danger" Margin="0,0,8,6"
+                                       Icon="{ui:SymbolIcon Delete24}"
+                                       Command="{Binding RecycleSelectedCommand}" />
+                        </WrapPanel>
+                        <ItemsControl ItemsSource="{Binding Duplicates.Sets}" ItemTemplate="{StaticResource SetCard}" />
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0"
+                                   Text="Dosyalar ada göre değil içeriğe göre karşılaştırılır (boyut, ardından SHA-256 özeti). Adı farklı olan kopyalar bulunur; adı aynı ama içeriği farklı dosyalar çift sayılmaz." />
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <!-- ===================== BENZER RESİMLER ===================== -->
+                <c:ExpanderCard Title="Benzer Resimler"
+                                Subtitle="{Binding Similar.Subtitle}"
+                                Image="pack://application:,,,/Assets/Images/resim.png"
+                                IsExpanded="{Binding Similar.IsExpanded, Mode=TwoWay}">
+                    <c:ExpanderCard.Header>
+                        <ui:Button Content="Benzer Resimleri Tara" Appearance="Primary" Icon="{ui:SymbolIcon Search24}"
+                                   IsEnabled="{Binding IsIdle}"
+                                   Command="{Binding ScanSimilarCommand}" />
+                    </c:ExpanderCard.Header>
+                    <StackPanel>
+                        <WrapPanel Margin="0,0,0,8">
+                            <TextBlock Text="Benzerlik:" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,6" />
+                            <ComboBox Width="270" Margin="0,0,8,6" ItemsSource="{Binding SimilarityOptions}" SelectedIndex="{Binding SimilarityIndex, Mode=TwoWay}" />
+                        </WrapPanel>
+                        <WrapPanel Margin="0,0,0,8" DataContext="{Binding Similar}">
+                            <ui:Button Content="En Büyüğü (En Kaliteliyi) Koru" Margin="0,0,8,6" Command="{Binding KeepLargestCommand}" />
+                            <ui:Button Content="En Eskiyi Koru" Margin="0,0,8,6" Command="{Binding KeepOldestCommand}" />
+                            <ui:Button Content="Seçimi Temizle" Margin="0,0,8,6" Command="{Binding ClearSelectionCommand}" />
+                            <ui:Button Content="Seçilenleri Geri Dönüşüm Kutusuna Taşı" Appearance="Danger" Margin="0,0,8,6"
+                                       Icon="{ui:SymbolIcon Delete24}"
+                                       Command="{Binding RecycleSelectedCommand}" />
+                        </WrapPanel>
+                        <ItemsControl ItemsSource="{Binding Similar.Sets}" ItemTemplate="{StaticResource SetCard}" />
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0"
+                                   Text="Resimler görsel parmak iziyle karşılaştırılır: aynı fotoğrafın küçültülmüş, yeniden sıkıştırılmış ya da başka biçimde kaydedilmiş hâlleri bulunur. Art arda çekilmiş çok benzer kareler de aynı kümeye düşebilir; silmeden önce önizlemelere bakın. JPG, PNG, BMP, GIF ve TIFF desteklenir." />
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <!-- ===================== EN BÜYÜK DOSYALAR ===================== -->
+                <c:ExpanderCard Title="En Büyük Dosyalar"
+                                Subtitle="{Binding LargestSubtitle}"
+                                Image="pack://application:,,,/Assets/Images/buyuk_dosya.png"
+                                IsExpanded="{Binding IsLargestExpanded, Mode=TwoWay}">
+                    <c:ExpanderCard.Header>
+                        <ui:Button Content="Büyük Dosyaları Bul" Appearance="Primary" Icon="{ui:SymbolIcon Search24}"
+                                   IsEnabled="{Binding IsIdle}"
+                                   Command="{Binding ScanLargestCommand}" />
+                    </c:ExpanderCard.Header>
+                    <StackPanel>
+                        <ui:Button Content="Seçilenleri Geri Dönüşüm Kutusuna Taşı" Appearance="Danger" Margin="0,0,0,8"
+                                   Icon="{ui:SymbolIcon Delete24}"
+                                   Command="{Binding RecycleLargestCommand}" />
+                        <ItemsControl ItemsSource="{Binding Largest}" ItemTemplate="{StaticResource FileRow}" />
+                    </StackPanel>
+                </c:ExpanderCard>
+            </StackPanel>
+        </ScrollViewer>
+
+        <DockPanel Grid.Row="2" Margin="0,8,0,0">
+            <ui:Button DockPanel.Dock="Right" Content="Taramayı İptal Et" Appearance="Danger" Margin="12,0,0,0"
+                       Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"
+                       Command="{Binding CancelCommand}" />
+            <ui:ProgressRing DockPanel.Dock="Left" IsIndeterminate="True" Width="20" Height="20" Margin="0,0,10,0"
+                             Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+            <TextBlock Text="{Binding Status}" Style="{StaticResource StatusText}" Margin="2,0,0,0" VerticalAlignment="Center" />
+        </DockPanel>
+    </Grid>
+</UserControl>

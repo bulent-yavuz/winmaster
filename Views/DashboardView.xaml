@@ -1,0 +1,179 @@
+<UserControl x:Class="WinMasterPro.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:WinMasterPro.Controls">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,14">
+            <c:AnimatedImage DockPanel.Dock="Left" Width="92" Height="92" Margin="0,0,8,0" Source="pack://application:,,,/Assets/Images/bilgisayar.png" />
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Genel Bakış &amp; Yedekleme" Style="{StaticResource PageTitle}" />
+                <TextBlock Style="{StaticResource PageSubtitle}"
+                           Text="Sisteminizin durumu ve değişiklik yapmadan önce alabileceğiniz güvenlik ağları. Ayrıntı için bir karta tıklayın." />
+            </StackPanel>
+        </DockPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+            <StackPanel>
+                <TextBlock Text="SİSTEM" Style="{StaticResource SectionLabel}" Margin="2,0,0,8" />
+
+                <!-- Sistem özeti -->
+                <c:ExpanderCard Title="Sistem Özeti"
+                                Subtitle="{Binding SummarySubtitle}"
+                                Image="pack://application:,,,/Assets/Images/islemci.png">
+                    <c:ExpanderCard.Header>
+                        <ui:Button Content="Yenile" Icon="{ui:SymbolIcon ArrowSync24}"
+                                   Command="{Binding RefreshSummaryCommand}" />
+                    </c:ExpanderCard.Header>
+                    <ItemsControl ItemsSource="{Binding Summary}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Width="420" Margin="0,0,16,10">
+                                    <TextBlock Text="{Binding Label}" Style="{StaticResource Muted}" FontSize="12" />
+                                    <TextBlock Text="{Binding Value}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </c:ExpanderCard>
+
+                <!-- Hızlı sağlık taraması -->
+                <c:ExpanderCard Title="Hızlı Sağlık Taraması"
+                                Subtitle="{Binding HealthSummary}"
+                                Image="pack://application:,,,/Assets/Images/saglik.png"
+                                IsExpanded="{Binding IsHealthExpanded, Mode=TwoWay}">
+                    <c:ExpanderCard.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" Margin="0,0,10,0"
+                                             Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}" />
+                            <ui:Button Content="Taramayı Başlat" Appearance="Primary"
+                                       Icon="{ui:SymbolIcon Stethoscope24}"
+                                       Command="{Binding RunHealthScanCommand}" />
+                        </StackPanel>
+                    </c:ExpanderCard.Header>
+                    <StackPanel>
+                        <TextBlock Text="Disk, bellek, SMART, Defender, bekleyen yeniden başlatma ve son çökmeler denetlenir. Tarama hiçbir şeyi değiştirmez."
+                                   Style="{StaticResource Muted}" Margin="0,0,0,8" />
+                        <ItemsControl ItemsSource="{Binding Health}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="78" />
+                                            <ColumnDefinition Width="240" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                Background="{Binding Level, Converter={StaticResource HealthBrush}}">
+                                            <TextBlock Text="{Binding LevelText}" Foreground="White" FontSize="11" FontWeight="Bold" />
+                                        </Border>
+                                        <TextBlock Grid.Column="1" Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Detail}" Style="{StaticResource Muted}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <TextBlock Text="YEDEKLEME" Style="{StaticResource SectionLabel}" />
+
+                <!-- Geri yükleme noktası -->
+                <c:ExpanderCard Title="Sistem Geri Yükleme Noktası"
+                                Subtitle="{Binding ProtectionText}"
+                                Image="pack://application:,,,/Assets/Images/yedek.png">
+                    <StackPanel>
+                        <ui:TextBox Text="{Binding RestoreDescription, UpdateSourceTrigger=PropertyChanged}"
+                                    PlaceholderText="Geri yükleme noktası açıklaması" Margin="0,0,0,8" />
+                        <WrapPanel>
+                            <ui:Button Content="Geri Yükleme Noktası Oluştur" Appearance="Primary" Margin="0,0,8,6"
+                                       Icon="{ui:SymbolIcon ShieldCheckmark24}"
+                                       Command="{Binding CreateRestorePointCommand}" />
+                            <ui:Button Content="Sistem Korumasını Aç" Margin="0,0,8,6"
+                                       Command="{Binding EnableProtectionCommand}" />
+                            <ui:Button Content="Koruma Ayarları" Margin="0,0,8,6"
+                                       Command="{Binding OpenProtectionSettingsCommand}" />
+                            <ui:Button Content="Sistemi Geri Yükle..." Margin="0,0,8,6"
+                                       Icon="{ui:SymbolIcon History24}"
+                                       Command="{Binding OpenSystemRestoreCommand}" />
+                        </WrapPanel>
+                        <ProgressBar IsIndeterminate="True" Height="3" Margin="0,6,0,0"
+                                     Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                        <ItemsControl ItemsSource="{Binding RestorePoints}" Margin="0,8,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="60" />
+                                            <ColumnDefinition Width="150" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding SequenceNumber, StringFormat='#{0}'}" Style="{StaticResource Muted}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding CreatedText}" Style="{StaticResource Muted}" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Description}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <!-- Regedit yedek yöneticisi -->
+                <c:ExpanderCard Title="Regedit Yedek Yöneticisi"
+                                Subtitle="{Binding BackupsSubtitle}"
+                                Image="pack://application:,,,/Assets/Images/kayit_defteri.png">
+                    <c:ExpanderCard.Header>
+                        <ui:Button Content="Şimdi Yedekle" Icon="{ui:SymbolIcon Save24}"
+                                   ToolTip="Katalogdaki tüm ayarların şu anki değerlerini yedekler."
+                                   Command="{Binding CreateFullSnapshotCommand}" />
+                    </c:ExpanderCard.Header>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,10"
+                                   Text="Her ayar değişikliğinden önce etkilenen değerlerin JSON (buradan geri yükleme) ve REG (çift tıklayarak içe aktarma) yedeği otomatik alınır." />
+                        <WrapPanel Margin="0,0,0,8">
+                            <ui:Button Content="Seçili Yedeği Geri Yükle" Appearance="Primary" Margin="0,0,8,6"
+                                       Icon="{ui:SymbolIcon ArrowUndo24}"
+                                       Command="{Binding RestoreBackupCommand}" />
+                            <ui:Button Content=".REG Dosyasını Göster" Margin="0,0,8,6"
+                                       Command="{Binding ShowRegFileCommand}" />
+                            <ui:Button Content="Yedek Klasörünü Aç" Margin="0,0,8,6"
+                                       Icon="{ui:SymbolIcon FolderOpen24}"
+                                       Command="{Binding OpenBackupFolderCommand}" />
+                            <ui:Button Content="Seçili Yedeği Sil" Appearance="Danger" Margin="0,0,8,6"
+                                       Icon="{ui:SymbolIcon Delete24}"
+                                       Command="{Binding DeleteBackupCommand}" />
+                        </WrapPanel>
+                        <DataGrid ItemsSource="{Binding Backups}"
+                                  SelectedItem="{Binding SelectedBackup, Mode=TwoWay}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  SelectionMode="Single"
+                                  HeadersVisibility="Column"
+                                  CanUserAddRows="False"
+                                  MaxHeight="280">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Tarih" Binding="{Binding CreatedText, Mode=OneWay}" Width="160" />
+                                <DataGridTextColumn Header="Açıklama" Binding="{Binding Title, Mode=OneWay}" Width="*" />
+                                <DataGridTextColumn Header="Değer" Binding="{Binding EntryCount, Mode=OneWay}" Width="70" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock Text="{Binding BackupFolder, StringFormat='Yedek klasörü: {0}'}" Style="{StaticResource Mono}" Margin="0,8,0,0" Opacity="0.7" />
+                    </StackPanel>
+                </c:ExpanderCard>
+            </StackPanel>
+        </ScrollViewer>
+
+        <TextBlock Grid.Row="2" Text="{Binding Status}" Style="{StaticResource StatusText}" />
+    </Grid>
+</UserControl>

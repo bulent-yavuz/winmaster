@@ -1,0 +1,135 @@
+<UserControl x:Class="WinMasterPro.Views.TweaksView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:WinMasterPro.Controls">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Sayfa başlığı -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,14">
+            <c:AnimatedImage DockPanel.Dock="Left" Width="92" Height="92" Margin="0,0,8,0" Source="pack://application:,,,/Assets/Images/kayit_defteri.png" />
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Şeffaf Regedit &amp; İnce Ayarlar" Style="{StaticResource PageTitle}" />
+                <TextBlock Style="{StaticResource PageSubtitle}"
+                           Text="Bir kategoriye, sonra bir ayara tıklayın. Anahtarı açınca ayar uygulanır, kapatınca Windows varsayılanına döner." />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Arama çubuğu -->
+        <DockPanel Grid.Row="1" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
+                <CheckBox Content="Yalnızca uygulananlar" VerticalAlignment="Center" Margin="0,0,12,0"
+                          IsChecked="{Binding OnlyApplied, Mode=TwoWay}" />
+                <ui:Button Content="Tümünü Aç" Command="{Binding ExpandAllCommand}" />
+                <ui:Button Content="Tümünü Kapat" Margin="6,0,0,0" Command="{Binding CollapseAllCommand}" />
+                <ui:Button Content="Yenile" Margin="6,0,0,0" Icon="{ui:SymbolIcon ArrowSync24}"
+                           Command="{Binding RefreshStatesCommand}" />
+                <ui:Button Content="Explorer'ı Yeniden Başlat" Margin="6,0,0,0"
+                           Command="{Binding RestartExplorerCommand}" />
+            </StackPanel>
+            <ui:TextBox PlaceholderText="Ayar adı, açıklama ya da kayıt defteri yolu ara..."
+                        Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+        </DockPanel>
+
+        <!-- Kategoriler -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+            <ItemsControl ItemsSource="{Binding Groups}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <c:ExpanderCard Title="{Binding Name}"
+                                        Subtitle="{Binding Subtitle}"
+                                        HeroText="{Binding Description}"
+                                        Image="{Binding Image, Converter={StaticResource ImageKey}}"
+                                        IsExpanded="{Binding IsExpanded, Mode=TwoWay}">
+                            <ItemsControl ItemsSource="{Binding Items}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <!-- Tek ayar: başlıkta yalnızca ad ve anahtar -->
+                                        <c:ExpanderCard Style="{StaticResource ItemCard}"
+                                                        Title="{Binding Def.Name}"
+                                                        Image="{Binding Image, Converter={StaticResource ImageKey}}">
+                                            <c:ExpanderCard.Header>
+                                                <ui:ToggleSwitch OnContent="Açık"
+                                                                 OffContent="Kapalı"
+                                                                 IsEnabled="{Binding IsSupported}"
+                                                                 IsChecked="{Binding IsApplied, Mode=TwoWay}" />
+                                            </c:ExpanderCard.Header>
+
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Def.Description}" Style="{StaticResource Muted}" Margin="0,0,0,8" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                    <Border Style="{StaticResource Badge}" Background="{StaticResource DangerBackgroundBrush}"
+                                                            Visibility="{Binding IsRisky, Converter={StaticResource BoolToVis}}">
+                                                        <TextBlock Text="{Binding RiskText}" FontSize="11" Foreground="{StaticResource CautionBrush}" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding RestartText}" FontSize="11" Opacity="0.65" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding SupportNote}" Foreground="{StaticResource CautionBrush}" TextWrapping="Wrap" Margin="0,0,0,8"
+                                                           Visibility="{Binding SupportNote, Converter={StaticResource NullToVis}}" />
+
+                                                <!-- Şeffaf kayıt defteri satırları -->
+                                                <ItemsControl ItemsSource="{Binding Lines}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Background="{StaticResource InsetBrush}" CornerRadius="6" Padding="10,8" Margin="0,0,0,6">
+                                                                <DockPanel>
+                                                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="10,0,0,0">
+                                                                        <ui:Button Content="Regedit'te Aç" Icon="{ui:SymbolIcon Open24}"
+                                                                                   Command="{Binding DataContext.OpenInRegeditCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                                   CommandParameter="{Binding}" />
+                                                                        <ui:Button Content="Yolu Kopyala" Margin="6,0,0,0" Icon="{ui:SymbolIcon Copy24}"
+                                                                                   Command="{Binding DataContext.CopyPathCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                                   CommandParameter="{Binding}" />
+                                                                    </StackPanel>
+                                                                    <StackPanel>
+                                                                        <TextBlock Text="{Binding FullPath}" Style="{StaticResource Mono}" />
+                                                                        <WrapPanel Margin="0,4,0,0">
+                                                                            <TextBlock Style="{StaticResource Mono}" Margin="0,0,18,0">
+                                                                                <Run Text="Değer: " Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                                                                <Run Text="{Binding ValueName, Mode=OneWay}" FontWeight="Bold" />
+                                                                                <Run Text="{Binding TypeText, Mode=OneWay, StringFormat=' ({0})'}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                                                            </TextBlock>
+                                                                            <TextBlock Style="{StaticResource Mono}" Margin="0,0,18,0">
+                                                                                <Run Text="Şu an: " Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                                                                <Run Text="{Binding CurrentText, Mode=OneWay}" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" />
+                                                                            </TextBlock>
+                                                                            <TextBlock Style="{StaticResource Mono}" Margin="0,0,18,0">
+                                                                                <Run Text="Açıkken: " Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                                                                <Run Text="{Binding EnabledText, Mode=OneWay}" />
+                                                                            </TextBlock>
+                                                                            <TextBlock Style="{StaticResource Mono}">
+                                                                                <Run Text="Windows varsayılanı: " Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                                                                <Run Text="{Binding DefaultText, Mode=OneWay}" />
+                                                                            </TextBlock>
+                                                                        </WrapPanel>
+                                                                        <TextBlock Text="{Binding Note}" FontSize="11" Opacity="0.7" TextWrapping="Wrap" Margin="0,4,0,0"
+                                                                                   Visibility="{Binding HasNote, Converter={StaticResource BoolToVis}}" />
+                                                                    </StackPanel>
+                                                                </DockPanel>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </c:ExpanderCard>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </c:ExpanderCard>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <DockPanel Grid.Row="3">
+            <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" Style="{StaticResource StatusText}" Margin="16,8,0,0" />
+            <TextBlock Text="{Binding Status}" Style="{StaticResource StatusText}" />
+        </DockPanel>
+    </Grid>
+</UserControl>

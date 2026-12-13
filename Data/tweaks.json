@@ -1,0 +1,1391 @@
+{
+  "version": 2,
+  "categories": [
+    {
+      "name": "Görünüm & Gezgin",
+      "image": "gezgin",
+      "description": "Dosya Gezgini, tema ve pencere davranışı"
+    },
+    {
+      "name": "Görev Çubuğu & Başlat",
+      "image": "gorev_cubugu",
+      "description": "Görev çubuğu, Başlat menüsü ve arama"
+    },
+    {
+      "name": "Gizlilik & Telemetri",
+      "image": "gizlilik",
+      "description": "Microsoft'a gönderilen veriler ve izleme"
+    },
+    {
+      "name": "Reklam & Öneriler",
+      "image": "reklam",
+      "description": "Windows içindeki tanıtım ve ipuçları"
+    },
+    {
+      "name": "Performans",
+      "image": "islemci",
+      "description": "Açılış, kapanış ve yanıt hızı"
+    },
+    {
+      "name": "Oyun",
+      "image": "oyun",
+      "description": "Ekran kartı, Game Bar ve fare ayarları"
+    },
+    {
+      "name": "Ağ & Güncelleme",
+      "image": "ag",
+      "description": "Ağ trafiği ve Windows Update davranışı"
+    },
+    {
+      "name": "Sistem",
+      "image": "bilgisayar",
+      "description": "Klavye, ses, kilit ekranı ve hata davranışı"
+    }
+  ],
+  "tweaks": [
+    {
+      "id": "classic_context_menu",
+      "name": "Windows 11 Klasik Sağ Tık Menüsü",
+      "category": "Görünüm & Gezgin",
+      "description": "Windows 11'in kısaltılmış sağ tık menüsü yerine, tüm seçenekleri tek seferde gösteren Windows 10 tarzı klasik menüyü geri getirir. 'Daha fazla seçenek göster' adımını ortadan kaldırır. Kapatıldığında anahtar tamamen silinir ve Windows 11 menüsü geri gelir.",
+      "risk": "Düşük",
+      "restart": "Explorer",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32",
+          "name": "",
+          "type": "String",
+          "enabledValue": "",
+          "defaultValue": null,
+          "deleteKeyOnDefault": "Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}",
+          "note": "(Varsayılan) değeri boş metin olmalıdır; anahtar varsayılan Windows kurulumunda yoktur."
+        }
+      ],
+      "image": "fare"
+    },
+    {
+      "id": "show_file_extensions",
+      "name": "Dosya Uzantılarını Göster",
+      "category": "Görünüm & Gezgin",
+      "description": "Bilinen dosya türlerinin uzantılarını (.exe, .pdf, .docx) Dosya Gezgini'nde görünür yapar. 'fatura.pdf.exe' gibi sahte uzantılı zararlı dosyaları fark etmenin en kolay yoludur.",
+      "risk": "Düşük",
+      "restart": "Explorer",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "HideFileExt",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        }
+      ],
+      "image": "gezgin"
+    },
+    {
+      "id": "show_hidden_files",
+      "name": "Gizli Dosya ve Klasörleri Göster",
+      "category": "Görünüm & Gezgin",
+      "description": "Gizli olarak işaretlenmiş dosya ve klasörleri (ör. AppData) Dosya Gezgini'nde soluk simgeyle gösterir. 1 = göster, 2 = gösterme.",
+      "risk": "Düşük",
+      "restart": "Explorer",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Hidden",
+          "type": "DWord",
+          "enabledValue": 1,
+          "defaultValue": 2
+        }
+      ],
+      "image": "gezgin"
+    },
+    {
+      "id": "show_protected_os_files",
+      "name": "Korunan İşletim Sistemi Dosyalarını Göster",
+      "category": "Görünüm & Gezgin",
+      "description": "pagefile.sys, desktop.ini gibi 'süper gizli' sistem dosyalarını da görünür yapar. Yanlışlıkla silmek sisteme zarar verebileceğinden yalnızca ihtiyaç duyduğunuzda açın.",
+      "risk": "Orta",
+      "restart": "Explorer",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowSuperHidden",
+          "type": "DWord",
+          "enabledValue": 1,
+          "defaultValue": 0
+        }
+      ],
+      "image": "gezgin"
+    },
+    {
+      "id": "explorer_launch_this_pc",
+      "name": "Dosya Gezgini 'Bu Bilgisayar' ile Açılsın",
+      "category": "Görünüm & Gezgin",
+      "description": "Dosya Gezgini açıldığında Giriş/Hızlı Erişim yerine doğrudan 'Bu Bilgisayar' görünümünü gösterir. 1 = Bu Bilgisayar, 2 = Giriş, 3 = İndirilenler.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "LaunchTo",
+          "type": "DWord",
+          "enabledValue": 1,
+          "defaultValue": 2
+        }
+      ],
+      "image": "gezgin"
+    },
+    {
+      "id": "explorer_compact_mode",
+      "name": "Dosya Gezgini Sıkışık Görünüm",
+      "category": "Görünüm & Gezgin",
+      "description": "Windows 11 Gezgini'ndeki dokunmatik ekranlar için bırakılan geniş satır boşluklarını azaltır; aynı ekrana daha fazla dosya sığar.",
+      "risk": "Düşük",
+      "restart": "Explorer",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "UseCompactMode",
+          "type": "DWord",
+          "enabledValue": 1,
+          "defaultValue": 0
+        }
+      ],
+      "image": "gezgin"
+    },
+    {
+      "id": "full_path_in_title",
+      "name": "Başlık Çubuğunda Tam Yolu Göster",
+      "category": "Görünüm & Gezgin",
+      "description": "Dosya Gezgini pencere başlığında ve sekmesinde yalnızca klasör adını değil, tam klasör yolunu (C:\\Klasör\\Alt) gösterir.",
+      "risk": "Düşük",
+      "restart": "Explorer",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CabinetState",
+          "name": "FullPath",
+          "type": "DWord",
+          "enabledValue": 1,
+          "defaultValue": 0
+        }
+      ],
+      "image": "gezgin"
+    },
+    {
+      "id": "no_shortcut_suffix",
+      "name": "Kısayollara '- Kısayol' Eki Ekleme",
+      "category": "Görünüm & Gezgin",
+      "description": "Yeni oluşturulan kısayolların adının sonuna eklenen '- Kısayol' metnini kaldırır. Değer varsayılan kurulumda yoktur.",
+      "risk": "Düşük",
+      "restart": "Explorer",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\NamingTemplates",
+          "name": "ShortcutNameTemplate",
+          "type": "String",
+          "enabledValue": "%s.lnk",
+          "defaultValue": null
+        }
+      ],
+      "image": "gezgin"
+    },
+    {
+      "id": "dark_mode",
+      "name": "Koyu Tema (Uygulamalar ve Sistem)",
+      "category": "Görünüm & Gezgin",
+      "description": "Hem uygulamalar hem de görev çubuğu/Başlat menüsü için koyu temayı etkinleştirir. 0 = koyu, 1 = açık.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "name": "AppsUseLightTheme",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        },
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "name": "SystemUsesLightTheme",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        }
+      ],
+      "image": "ekran"
+    },
+    {
+      "id": "disable_snap_flyout",
+      "name": "Ekranı Kapla Düğmesindeki Yerleşim Balonunu Kapat",
+      "category": "Görünüm & Gezgin",
+      "description": "Fareyi 'Ekranı Kapla' düğmesinin üzerine getirince açılan Snap Layout balonunu kapatır. Win + Ok tuşlarıyla pencere yaslama çalışmaya devam eder.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "EnableSnapAssistFlyout",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        }
+      ],
+      "image": "ekran"
+    },
+    {
+      "id": "verbose_status",
+      "name": "Açılış/Kapanışta Ayrıntılı Durum Mesajları",
+      "category": "Görünüm & Gezgin",
+      "description": "Windows açılırken ve kapanırken 'Lütfen bekleyin' yerine o an hangi adımın çalıştığını gösterir. Yavaş açılış/kapanış sorunlarını teşhis etmek için çok kullanışlıdır.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+          "name": "VerboseStatus",
+          "type": "DWord",
+          "enabledValue": 1,
+          "defaultValue": null
+        }
+      ],
+      "image": "guc"
+    },
+    {
+      "id": "taskbar_clock_seconds",
+      "name": "Saniyeli Görev Çubuğu Saati",
+      "category": "Görev Çubuğu & Başlat",
+      "description": "Görev çubuğundaki saate saniye bilgisini ekler. Windows 11 22H2 (Moment 3) ve sonrasında desteklenir; çok küçük bir ek güç tüketimine yol açar.",
+      "risk": "Düşük",
+      "restart": "Explorer",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowSecondsInSystemClock",
+          "type": "DWord",
+          "enabledValue": 1,
+          "defaultValue": 0
+        }
+      ],
+      "image": "gorev_cubugu"
+    },
+    {
+      "id": "taskbar_align_left",
+      "name": "Görev Çubuğunu Sola Hizala",
+      "category": "Görev Çubuğu & Başlat",
+      "description": "Windows 11'de ortalanmış Başlat düğmesi ve simgeleri Windows 10'daki gibi sola hizalar. 0 = sol, 1 = orta.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "TaskbarAl",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        }
+      ],
+      "image": "gorev_cubugu"
+    },
+    {
+      "id": "hide_task_view",
+      "name": "Görev Görünümü Düğmesini Gizle",
+      "category": "Görev Çubuğu & Başlat",
+      "description": "Görev çubuğundaki Görev Görünümü (sanal masaüstleri) düğmesini kaldırır. Win + Tab kısayolu çalışmaya devam eder.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowTaskViewButton",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        }
+      ],
+      "image": "gorev_cubugu"
+    },
+    {
+      "id": "search_icon_only",
+      "name": "Arama Kutusunu Yalnızca Simge Yap",
+      "category": "Görev Çubuğu & Başlat",
+      "description": "Görev çubuğunda geniş yer kaplayan arama kutusunu küçük bir büyüteç simgesine indirger. 0 = gizli, 1 = yalnızca simge, 2 = arama kutusu.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+          "name": "SearchboxTaskbarMode",
+          "type": "DWord",
+          "enabledValue": 1,
+          "defaultValue": 2
+        }
+      ],
+      "image": "arama"
+    },
+    {
+      "id": "disable_widgets",
+      "name": "Pencere Öğelerini (Widgets) Kapat",
+      "category": "Görev Çubuğu & Başlat",
+      "description": "Görev çubuğundaki hava durumu/haber panosunu ilke düzeyinde devre dışı bırakır; arka planda çalışan Widgets süreçleri de başlatılmaz.",
+      "risk": "Düşük",
+      "restart": "Oturum",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Dsh",
+          "name": "AllowNewsAndInterests",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": null
+        }
+      ],
+      "image": "gorev_cubugu"
+    },
+    {
+      "id": "taskbar_end_task",
+      "name": "Görev Çubuğu Sağ Tıkına 'Görevi Sonlandır' Ekle",
+      "category": "Görev Çubuğu & Başlat",
+      "description": "Görev çubuğundaki bir uygulamaya sağ tıklandığında 'Görevi sonlandır' seçeneğini ekler; donan programı Görev Yöneticisi'ni açmadan kapatabilirsiniz. Windows 11 23H2 ve sonrası.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 22631,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings",
+          "name": "TaskbarEndTask",
+          "type": "DWord",
+          "enabledValue": 1,
+          "defaultValue": 0
+        }
+      ],
+      "image": "gorev_cubugu"
+    },
+    {
+      "id": "disable_bing_search",
+      "name": "Bing Başlat Aramasını Kapat",
+      "category": "Görev Çubuğu & Başlat",
+      "description": "Başlat menüsünde yapılan aramaların Bing'e gönderilmesini ve web sonuçlarının gösterilmesini engeller. Arama yalnızca yerel dosya, ayar ve uygulamalarda yapılır; belirgin şekilde hızlanır.",
+      "risk": "Düşük",
+      "restart": "Explorer",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Policies\\Microsoft\\Windows\\Explorer",
+          "name": "DisableSearchBoxSuggestions",
+          "type": "DWord",
+          "enabledValue": 1,
+          "defaultValue": null
+        },
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+          "name": "BingSearchEnabled",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        }
+      ],
+      "image": "arama"
+    },
+    {
+      "id": "disable_search_highlights",
+      "name": "Arama Vurgularını Kapat",
+      "category": "Görev Çubuğu & Başlat",
+      "description": "Arama kutusunda ve arama panelinde gösterilen günün görseli, özel gün ve kampanya içeriklerini kapatır.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+          "name": "IsDynamicSearchBoxEnabled",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        }
+      ],
+      "image": "arama"
+    },
+    {
+      "id": "disable_start_recommendations",
+      "name": "Başlat Menüsü Önerilerini Kapat",
+      "category": "Görev Çubuğu & Başlat",
+      "description": "Başlat menüsünün 'Önerilenler' bölümünde çıkan uygulama tavsiyeleri, ipuçları ve Microsoft Store tanıtımlarını kapatır.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 22621,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_IrisRecommendations",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        }
+      ],
+      "image": "uygulama"
+    },
+    {
+      "id": "disable_telemetry",
+      "name": "Telemetriyi Kapat (Tanılama Verisi)",
+      "category": "Gizlilik & Telemetri",
+      "description": "Microsoft'a gönderilen tanılama ve kullanım verisini ilke ile en düşük seviyeye çeker. Home/Pro sürümlerinde 0 değeri 'Gerekli' düzeyi olarak uygulanır; Enterprise/Education'da tamamen kapanır.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+          "name": "AllowTelemetry",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": null
+        }
+      ],
+      "image": "gizlilik"
+    },
+    {
+      "id": "disable_advertising_id",
+      "name": "Reklam Kimliğini Kapat",
+      "category": "Gizlilik & Telemetri",
+      "description": "Uygulamaların sizi tanıyıp kişiselleştirilmiş reklam göstermek için kullandığı benzersiz reklam kimliğini devre dışı bırakır.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+          "name": "Enabled",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        }
+      ],
+      "image": "reklam"
+    },
+    {
+      "id": "disable_tailored_experiences",
+      "name": "Kişiye Özel Deneyimleri Kapat",
+      "category": "Gizlilik & Telemetri",
+      "description": "Tanılama verinizin size özel ipucu, reklam ve öneri üretmek için kullanılmasını engeller.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Privacy",
+          "name": "TailoredExperiencesWithDiagnosticDataEnabled",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        }
+      ],
+      "image": "gizlilik"
+    },
+    {
+      "id": "disable_activity_history",
+      "name": "Etkinlik Geçmişini Kapat",
+      "category": "Gizlilik & Telemetri",
+      "description": "Açtığınız uygulama, dosya ve sitelerin etkinlik geçmişi olarak toplanmasını ve Microsoft hesabınıza yüklenmesini ilke ile engeller.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "PublishUserActivities",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": null
+        },
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "UploadUserActivities",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": null
+        }
+      ],
+      "image": "gorev"
+    },
+    {
+      "id": "disable_app_launch_tracking",
+      "name": "Uygulama Başlatma İzlemesini Kapat",
+      "category": "Gizlilik & Telemetri",
+      "description": "Windows'un hangi uygulamayı ne sıklıkla açtığınızı izlemesini kapatır. Not: Başlat menüsündeki 'En çok kullanılanlar' listesi de boş kalır.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_TrackProgs",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        }
+      ],
+      "image": "uygulama"
+    },
+    {
+      "id": "disable_typing_personalization",
+      "name": "Yazma ve Mürekkep Kişiselleştirmesini Kapat",
+      "category": "Gizlilik & Telemetri",
+      "description": "Klavye ve kalemle yazdıklarınızın kişisel sözlük oluşturmak amacıyla toplanmasını durdurur.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\InputPersonalization",
+          "name": "RestrictImplicitInkCollection",
+          "type": "DWord",
+          "enabledValue": 1,
+          "defaultValue": 0
+        },
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\InputPersonalization",
+          "name": "RestrictImplicitTextCollection",
+          "type": "DWord",
+          "enabledValue": 1,
+          "defaultValue": 0
+        }
+      ],
+      "image": "klavye"
+    },
+    {
+      "id": "disable_feedback_prompts",
+      "name": "Geri Bildirim İsteklerini Kapat",
+      "category": "Gizlilik & Telemetri",
+      "description": "Windows'un zaman zaman çıkardığı 'Windows'u nasıl buldunuz?' türü geri bildirim bildirimlerini kapatır. Değer varsayılan kurulumda yoktur (otomatik sıklık).",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Siuf\\Rules",
+          "name": "NumberOfSIUFInPeriod",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": null
+        }
+      ],
+      "image": "gizlilik"
+    },
+    {
+      "id": "disable_copilot",
+      "name": "Windows Copilot'u Kapat",
+      "category": "Gizlilik & Telemetri",
+      "description": "Windows Copilot'u kullanıcı ilkesi ile devre dışı bırakır ve görev çubuğu düğmesini kaldırır. Copilot'un ayrı bir Store uygulaması olarak geldiği yeni sürümlerde uygulamayı ayrıca Debloat sekmesinden kaldırabilirsiniz.",
+      "risk": "Düşük",
+      "restart": "Oturum",
+      "minBuild": 22621,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+          "name": "TurnOffWindowsCopilot",
+          "type": "DWord",
+          "enabledValue": 1,
+          "defaultValue": null
+        }
+      ],
+      "image": "uygulama"
+    },
+    {
+      "id": "disable_lockscreen_tips",
+      "name": "Kilit Ekranı İpuçlarını Kapat",
+      "category": "Reklam & Öneriler",
+      "description": "Kilit ekranında gösterilen 'eğlenceli bilgiler, ipuçları ve püf noktaları' ile tanıtım içeriklerini kapatır.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "RotatingLockScreenOverlayEnabled",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        },
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338387Enabled",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        }
+      ],
+      "image": "kilit"
+    },
+    {
+      "id": "disable_silent_app_install",
+      "name": "Önerilen Uygulamaların Sessiz Kurulumunu Engelle",
+      "category": "Reklam & Öneriler",
+      "description": "Windows'un sormadan Candy Crush, Spotify gibi 'önerilen' uygulamaları kurmasını ve Başlat menüsüne sabitlemesini engeller.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SilentInstalledAppsEnabled",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        },
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "PreInstalledAppsEnabled",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        },
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "OemPreInstalledAppsEnabled",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        }
+      ],
+      "image": "uygulama"
+    },
+    {
+      "id": "disable_settings_suggestions",
+      "name": "Ayarlar Uygulamasındaki Önerilen İçeriği Kapat",
+      "category": "Reklam & Öneriler",
+      "description": "Ayarlar uygulamasının içinde gösterilen Microsoft 365, OneDrive ve benzeri tanıtım kartlarını kapatır.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338393Enabled",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        },
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-353694Enabled",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        },
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-353696Enabled",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        }
+      ],
+      "image": "reklam"
+    },
+    {
+      "id": "disable_windows_tips",
+      "name": "Windows İpuçları ve Karşılama Deneyimini Kapat",
+      "category": "Reklam & Öneriler",
+      "description": "'Windows'u kullanırken ipuçları ve öneriler al' bildirimlerini ve güncelleme sonrası çıkan tam ekran 'Karşılama deneyimi' sayfalarını kapatır.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338389Enabled",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        },
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-310093Enabled",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        },
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SoftLandingEnabled",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        }
+      ],
+      "image": "reklam"
+    },
+    {
+      "id": "disable_explorer_ads",
+      "name": "Dosya Gezgini Reklamlarını Kapat",
+      "category": "Reklam & Öneriler",
+      "description": "Dosya Gezgini içinde çıkan OneDrive / Microsoft 365 eşitleme sağlayıcısı tanıtım bildirimlerini kapatır.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowSyncProviderNotifications",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        }
+      ],
+      "image": "gezgin"
+    },
+    {
+      "id": "disable_finish_setup_nag",
+      "name": "'Cihaz Kurulumunu Tamamlayalım' Ekranını Kapat",
+      "category": "Reklam & Öneriler",
+      "description": "Güncellemelerden sonra açılışta çıkan ve Microsoft hesabı, OneDrive, Office önerileri sunan 'Cihazınızın kurulumunu tamamlayalım' ekranını kapatır.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement",
+          "name": "ScoobeSystemSettingEnabled",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        }
+      ],
+      "image": "reklam"
+    },
+    {
+      "id": "menu_show_delay",
+      "name": "Menü Açılış Gecikmesini Kısalt (MenuShowDelay)",
+      "category": "Performans",
+      "description": "Alt menülerin açılmadan önce beklediği süreyi 400 ms'den 20 ms'ye indirir; menüler neredeyse anında açılır. Değer metin (REG_SZ) türündedir ve milisaniye cinsindendir.",
+      "risk": "Düşük",
+      "restart": "Oturum",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Control Panel\\Desktop",
+          "name": "MenuShowDelay",
+          "type": "String",
+          "enabledValue": "20",
+          "defaultValue": "400"
+        }
+      ],
+      "image": "fare"
+    },
+    {
+      "id": "wait_to_kill_service",
+      "name": "Kapanışta Servis Bekleme Süresini Kısalt (WaitToKillServiceTimeout)",
+      "category": "Performans",
+      "description": "Windows kapanırken yanıt vermeyen servisleri zorla sonlandırmadan önce beklediği süreyi 5000 ms'den 2000 ms'ye indirir; kapanış hızlanır. 2000 ms'nin altı önerilmez, servisler verisini kaydedemeyebilir.",
+      "risk": "Orta",
+      "restart": "Yeniden Başlatma",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKLM",
+          "path": "SYSTEM\\CurrentControlSet\\Control",
+          "name": "WaitToKillServiceTimeout",
+          "type": "String",
+          "enabledValue": "2000",
+          "defaultValue": "5000"
+        }
+      ],
+      "image": "servis"
+    },
+    {
+      "id": "fast_app_shutdown",
+      "name": "Yanıt Vermeyen Uygulamaları Hızlı Sonlandır",
+      "category": "Performans",
+      "description": "Kapanışta 'Bu uygulama kapanmayı engelliyor' ekranını beklemeden yanıt vermeyen programları otomatik sonlandırır ve bekleme sürelerini kısaltır. Dikkat: kaydedilmemiş belgeler sorulmadan kaybolabilir.",
+      "risk": "Orta",
+      "restart": "Oturum",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Control Panel\\Desktop",
+          "name": "AutoEndTasks",
+          "type": "String",
+          "enabledValue": "1",
+          "defaultValue": null
+        },
+        {
+          "hive": "HKCU",
+          "path": "Control Panel\\Desktop",
+          "name": "WaitToKillAppTimeout",
+          "type": "String",
+          "enabledValue": "2000",
+          "defaultValue": null,
+          "note": "Değer yokken Windows 20000 ms kullanır."
+        },
+        {
+          "hive": "HKCU",
+          "path": "Control Panel\\Desktop",
+          "name": "HungAppTimeout",
+          "type": "String",
+          "enabledValue": "1000",
+          "defaultValue": null,
+          "note": "Değer yokken Windows 5000 ms kullanır."
+        }
+      ],
+      "image": "guc"
+    },
+    {
+      "id": "startup_delay_zero",
+      "name": "Başlangıç Uygulamaları Gecikmesini Kaldır",
+      "category": "Performans",
+      "description": "Windows'un oturum açıldıktan sonra başlangıç programlarını çalıştırmadan önce beklediği yapay gecikmeyi kaldırır. SSD'li sistemlerde masaüstü daha çabuk kullanıma hazır olur.",
+      "risk": "Düşük",
+      "restart": "Oturum",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+          "name": "StartupDelayInMSec",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": null
+        }
+      ],
+      "image": "baslangic"
+    },
+    {
+      "id": "mouse_hover_time",
+      "name": "Fare Üzerine Gelme Süresini Kısalt",
+      "category": "Performans",
+      "description": "Görev çubuğu önizlemeleri ve araç ipuçlarının görünmesi için farenin beklemesi gereken süreyi 400 ms'den 100 ms'ye indirir.",
+      "risk": "Düşük",
+      "restart": "Oturum",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Control Panel\\Mouse",
+          "name": "MouseHoverTime",
+          "type": "String",
+          "enabledValue": "100",
+          "defaultValue": "400"
+        }
+      ],
+      "image": "fare"
+    },
+    {
+      "id": "system_responsiveness",
+      "name": "Multimedya Sistem Yanıt Verebilirliğini Artır",
+      "category": "Performans",
+      "description": "MMCSS'in arka plan işlerine ayırdığı işlemci payını %20'den %10'a düşürür; oyun ve ses/video uygulamalarına daha fazla öncelik kalır.",
+      "risk": "Düşük",
+      "restart": "Yeniden Başlatma",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+          "name": "SystemResponsiveness",
+          "type": "DWord",
+          "enabledValue": 10,
+          "defaultValue": 20
+        }
+      ],
+      "image": "islemci"
+    },
+    {
+      "id": "disable_fast_startup",
+      "name": "Hızlı Başlatmayı Kapat (Hiberboot)",
+      "category": "Performans",
+      "description": "Kapatma sırasında çekirdeğin hazırda bekletme dosyasına yazılmasını kapatır. Her açılış gerçekten temiz olur; çift önyükleme, güncelleme ve sürücü sorunlarının yaygın çözümüdür. HDD'li sistemlerde açılış süresi biraz uzayabilir.",
+      "risk": "Düşük",
+      "restart": "Yeniden Başlatma",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKLM",
+          "path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
+          "name": "HiberbootEnabled",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        }
+      ],
+      "image": "guc"
+    },
+    {
+      "id": "enable_long_paths",
+      "name": "260 Karakter Yol Sınırını Kaldır (Uzun Yollar)",
+      "category": "Performans",
+      "description": "NTFS üzerinde 260 karakterden uzun dosya yollarını destekleyen uygulamalar için MAX_PATH sınırını kaldırır. Derin klasör yapılarında 'yol çok uzun' hatalarını azaltır.",
+      "risk": "Düşük",
+      "restart": "Yeniden Başlatma",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKLM",
+          "path": "SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+          "name": "LongPathsEnabled",
+          "type": "DWord",
+          "enabledValue": 1,
+          "defaultValue": 0
+        }
+      ],
+      "image": "disk"
+    },
+    {
+      "id": "disable_game_dvr",
+      "name": "Oyun DVR / Arka Plan Kaydını Kapat",
+      "category": "Oyun",
+      "description": "Xbox Game Bar'ın arka planda oyun kaydı yapmasını (Game DVR) kullanıcı ve ilke düzeyinde kapatır. Arka plan kaydı FPS düşüşüne ve takılmalara yol açabilir.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "System\\GameConfigStore",
+          "name": "GameDVR_Enabled",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        },
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+          "name": "AppCaptureEnabled",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        },
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR",
+          "name": "AllowGameDVR",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": null
+        }
+      ],
+      "image": "oyun"
+    },
+    {
+      "id": "enable_hags",
+      "name": "Donanım Hızlandırmalı GPU Zamanlaması (HAGS)",
+      "category": "Oyun",
+      "description": "GPU zamanlamasını işlemciden ekran kartına devreder; desteklenen kartlarda (GTX 1000+/RX 5600+ ve WDDM 2.7+ sürücü) gecikmeyi azaltabilir. 2 = açık, 1 = kapalı. Bazı sistemlerde takılma yaparsa kapatın.",
+      "risk": "Orta",
+      "restart": "Yeniden Başlatma",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKLM",
+          "path": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+          "name": "HwSchMode",
+          "type": "DWord",
+          "enabledValue": 2,
+          "defaultValue": 1
+        }
+      ],
+      "image": "ekran_karti"
+    },
+    {
+      "id": "disable_fullscreen_optimizations",
+      "name": "Tam Ekran İyileştirmelerini Genel Olarak Kapat",
+      "category": "Oyun",
+      "description": "Oyunların 'tam ekran iyileştirmesi' (kenarlıksız pencereye çevirme) davranışını tüm sistemde kapatır. Bazı eski oyunlarda giriş gecikmesini ve takılmaları azaltır.",
+      "risk": "Orta",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "System\\GameConfigStore",
+          "name": "GameDVR_FSEBehaviorMode",
+          "type": "DWord",
+          "enabledValue": 2,
+          "defaultValue": 0
+        },
+        {
+          "hive": "HKCU",
+          "path": "System\\GameConfigStore",
+          "name": "GameDVR_HonorUserFSEBehaviorMode",
+          "type": "DWord",
+          "enabledValue": 1,
+          "defaultValue": 0
+        },
+        {
+          "hive": "HKCU",
+          "path": "System\\GameConfigStore",
+          "name": "GameDVR_DXGIHonorFSEWindowsCompatible",
+          "type": "DWord",
+          "enabledValue": 1,
+          "defaultValue": 0
+        }
+      ],
+      "image": "ekran_karti"
+    },
+    {
+      "id": "disable_gamebar_controller",
+      "name": "Oyun Kumandası Düğmesiyle Game Bar Açılmasını Kapat",
+      "category": "Oyun",
+      "description": "Oyun kumandasındaki Xbox/Guide düğmesine basıldığında Xbox Game Bar'ın açılmasını engeller.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\GameBar",
+          "name": "UseNexusForGameBarEnabled",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        }
+      ],
+      "image": "oyun"
+    },
+    {
+      "id": "disable_mouse_acceleration",
+      "name": "Fare İvmesini Kapat (İşaretçi Hassasiyeti)",
+      "category": "Oyun",
+      "description": "'İşaretçi hassasiyetini artır' seçeneğini kapatır; fare hareketi el hareketinizle birebir orantılı olur. FPS oyunlarında nişan tutarlılığı için tercih edilir.",
+      "risk": "Düşük",
+      "restart": "Oturum",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Control Panel\\Mouse",
+          "name": "MouseSpeed",
+          "type": "String",
+          "enabledValue": "0",
+          "defaultValue": "1"
+        },
+        {
+          "hive": "HKCU",
+          "path": "Control Panel\\Mouse",
+          "name": "MouseThreshold1",
+          "type": "String",
+          "enabledValue": "0",
+          "defaultValue": "6"
+        },
+        {
+          "hive": "HKCU",
+          "path": "Control Panel\\Mouse",
+          "name": "MouseThreshold2",
+          "type": "String",
+          "enabledValue": "0",
+          "defaultValue": "10"
+        }
+      ],
+      "image": "fare"
+    },
+    {
+      "id": "disable_network_throttling",
+      "name": "Ağ Throttling'i Kapat (NetworkThrottlingIndex)",
+      "category": "Ağ & Güncelleme",
+      "description": "Windows'un multimedya oynatılırken multimedya dışı ağ trafiğini saniyede 10 paketle sınırlayan mekanizmasını kapatır. 0xFFFFFFFF (4294967295) = sınırsız. Oyun ve yüksek hızlı ağlarda gecikmeyi azaltabilir.",
+      "risk": "Düşük",
+      "restart": "Yeniden Başlatma",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+          "name": "NetworkThrottlingIndex",
+          "type": "DWord",
+          "enabledValue": 4294967295,
+          "defaultValue": 10
+        }
+      ],
+      "image": "ag"
+    },
+    {
+      "id": "disable_delivery_optimization",
+      "name": "Güncellemelerin Diğer Bilgisayarlara Dağıtımını Kapat",
+      "category": "Ağ & Güncelleme",
+      "description": "Teslim İyileştirme'nin (Delivery Optimization) indirilen güncellemeleri internetteki ve ağdaki diğer bilgisayarlarla paylaşmasını kapatır; yükleme bant genişliğiniz harcanmaz. 0 = yalnızca HTTP.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+          "name": "DODownloadMode",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": null
+        }
+      ],
+      "image": "ag"
+    },
+    {
+      "id": "no_auto_reboot",
+      "name": "Oturum Açıkken Otomatik Yeniden Başlatmayı Engelle",
+      "category": "Ağ & Güncelleme",
+      "description": "Windows Update'in, oturumunuz açıkken bilgisayarı kendiliğinden yeniden başlatmasını ilke ile engeller.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+          "name": "NoAutoRebootWithLoggedOnUsers",
+          "type": "DWord",
+          "enabledValue": 1,
+          "defaultValue": null
+        }
+      ],
+      "image": "guncelleme"
+    },
+    {
+      "id": "exclude_driver_updates",
+      "name": "Windows Update ile Sürücü Güncellemesini Engelle",
+      "category": "Ağ & Güncelleme",
+      "description": "Windows Update'in kalite güncellemeleriyle birlikte sürücü yüklemesini engeller. Üreticinin kendi sürücüsünü kullanan ekran kartı / yazıcı gibi donanımlarda sürücünün ezilmesini önler.",
+      "risk": "Orta",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "ExcludeWUDriversInQualityUpdate",
+          "type": "DWord",
+          "enabledValue": 1,
+          "defaultValue": null
+        }
+      ],
+      "image": "guncelleme"
+    },
+    {
+      "id": "numlock_on_startup",
+      "name": "Açılışta NumLock Açık Olsun",
+      "category": "Sistem",
+      "description": "Oturum açıldığında sayısal tuş takımının (NumLock) açık gelmesini sağlar. 2 = açık, 0 = kapalı.",
+      "risk": "Düşük",
+      "restart": "Oturum",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Control Panel\\Keyboard",
+          "name": "InitialKeyboardIndicators",
+          "type": "String",
+          "enabledValue": "2",
+          "defaultValue": "0"
+        }
+      ],
+      "image": "klavye"
+    },
+    {
+      "id": "disable_sticky_keys_prompt",
+      "name": "Yapışkan Tuşlar Kısayolunu Kapat",
+      "category": "Sistem",
+      "description": "Shift tuşuna 5 kez basıldığında çıkan Yapışkan Tuşlar penceresini kapatır. Oyun oynarken yanlışlıkla açılmasını engeller.",
+      "risk": "Düşük",
+      "restart": "Oturum",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Control Panel\\Accessibility\\StickyKeys",
+          "name": "Flags",
+          "type": "String",
+          "enabledValue": "506",
+          "defaultValue": "510"
+        }
+      ],
+      "image": "klavye"
+    },
+    {
+      "id": "disable_bsod_auto_reboot",
+      "name": "Mavi Ekranda Otomatik Yeniden Başlatmayı Kapat",
+      "category": "Sistem",
+      "description": "Sistem hatasında (mavi ekran) bilgisayarın hemen yeniden başlamasını engeller; hata kodunu okuyup not alacak zamanınız olur.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKLM",
+          "path": "SYSTEM\\CurrentControlSet\\Control\\CrashControl",
+          "name": "AutoReboot",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        }
+      ],
+      "image": "cokme"
+    },
+    {
+      "id": "disable_lock_screen",
+      "name": "Kilit Ekranını Atla",
+      "category": "Sistem",
+      "description": "Açılışta ve Win + L sonrasında gösterilen görselli kilit ekranını atlayıp doğrudan parola ekranını gösterir.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization",
+          "name": "NoLockScreen",
+          "type": "DWord",
+          "enabledValue": 1,
+          "defaultValue": null
+        }
+      ],
+      "image": "kilit"
+    },
+    {
+      "id": "disable_startup_sound",
+      "name": "Windows Açılış Sesini Kapat",
+      "category": "Sistem",
+      "description": "Oturum açılırken çalan Windows başlangıç sesini kapatır.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "actions": [
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Authentication\\LogonUI\\BootAnimation",
+          "name": "DisableStartupSound",
+          "type": "DWord",
+          "enabledValue": 1,
+          "defaultValue": 0
+        }
+      ],
+      "image": "ses"
+    },
+    {
+      "id": "disable_transparency",
+      "name": "Saydamlık Efektlerini Kapat",
+      "category": "Görünüm & Gezgin",
+      "description": "Görev çubuğu, Başlat menüsü ve pencerelerdeki buzlu cam (saydamlık) efektini kapatır. Eski ya da ekran kartı zayıf bilgisayarlarda arayüzü hızlandırır.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "image": "ekran",
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "name": "EnableTransparency",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": 1
+        }
+      ]
+    },
+    {
+      "id": "lockscreen_no_blur",
+      "name": "Oturum Açma Ekranındaki Bulanıklığı Kapat",
+      "category": "Görünüm & Gezgin",
+      "description": "Parola girilen ekranda arka plan resminin bulanıklaştırılmasını kapatır; kilit ekranı resmi net görünür.",
+      "risk": "Düşük",
+      "restart": "Oturum",
+      "minBuild": 0,
+      "image": "kilit",
+      "actions": [
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "DisableAcrylicBackgroundOnLogon",
+          "type": "DWord",
+          "enabledValue": 1,
+          "defaultValue": null
+        }
+      ]
+    },
+    {
+      "id": "lockscreen_hide_notifications",
+      "name": "Kilit Ekranında Bildirimleri Gizle",
+      "category": "Gizlilik & Telemetri",
+      "description": "Bilgisayar kilitliyken gelen bildirimlerin (e-posta, mesaj içeriği) kilit ekranında görünmesini engeller. Ortak kullanılan ya da müşterinin görebildiği bilgisayarlar için önerilir.",
+      "risk": "Düşük",
+      "restart": "Yok",
+      "minBuild": 0,
+      "image": "kilit",
+      "actions": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings",
+          "name": "NOC_GLOBAL_SETTING_ALLOW_TOASTS_ABOVE_LOCK",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": null
+        },
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications",
+          "name": "LockScreenToastEnabled",
+          "type": "DWord",
+          "enabledValue": 0,
+          "defaultValue": null
+        }
+      ]
+    }
+  ]
+}

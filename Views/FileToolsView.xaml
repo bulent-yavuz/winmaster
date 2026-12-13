@@ -1,0 +1,243 @@
+<UserControl x:Class="WinMasterPro.Views.FileToolsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:WinMasterPro.Controls">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,14">
+            <c:AnimatedImage DockPanel.Dock="Left" Width="92" Height="92" Margin="0,0,8,0" Source="pack://application:,,,/Assets/Images/duzenle.png" />
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Dosya Araçları" Style="{StaticResource PageTitle}" />
+                <TextBlock Style="{StaticResource PageSubtitle}"
+                           Text="Gereksiz dosyaları bulup temizleyin, dağınık klasörleri tek tıkla düzenleyin, gizli kalması gereken dosyaları kurtarılamayacak biçimde yok edin." />
+            </StackPanel>
+        </DockPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+            <StackPanel>
+                <!-- ============================ GEREKSİZ DOSYALAR ============================ -->
+                <TextBlock Text="TEMİZLE" Style="{StaticResource SectionLabel}" Margin="2,0,0,8" />
+
+                <c:ExpanderCard Title="Gereksiz Dosya Tarayıcı"
+                                Subtitle="{Binding JunkSubtitle}"
+                                HeroText="Kendi klasörlerinizde birikmiş gereksizleri bulur: programların bıraktığı geçici ve yedek artıkları, yarım kalmış indirmeler, eski günlük dosyaları, İndirilenler'de unutulmuş kurulum dosyaları, boş dosyalar ve boş klasörler. Hiçbir şey kendiliğinden silinmez; işaretlediklerinizi Geri Dönüşüm Kutusu'na taşır."
+                                Image="pack://application:,,,/Assets/Images/temizlik.png"
+                                IsExpanded="{Binding IsJunkExpanded, Mode=TwoWay}">
+                    <c:ExpanderCard.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" Margin="0,0,10,0"
+                                             Visibility="{Binding IsJunkBusy, Converter={StaticResource BoolToVis}}" />
+                            <ui:Button Content="İptal" Margin="0,0,8,0" Command="{Binding CancelCommand}"
+                                       Visibility="{Binding IsJunkBusy, Converter={StaticResource BoolToVis}}" />
+                            <ui:Button Content="Gereksizleri Tara" Appearance="Primary" Icon="{ui:SymbolIcon Search24}"
+                                       Command="{Binding ScanJunkCommand}" />
+                        </StackPanel>
+                    </c:ExpanderCard.Header>
+                    <StackPanel>
+                        <TextBlock Text="Taranacak klasörler" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <ItemsControl ItemsSource="{Binding JunkFolders}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,0,0,5">
+                                        <ui:Button DockPanel.Dock="Right" Content="Çıkar"
+                                                   Command="{Binding DataContext.RemoveJunkFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                   CommandParameter="{Binding}" />
+                                        <TextBlock Text="{Binding}" Style="{StaticResource Mono}" VerticalAlignment="Center" FontSize="13" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <WrapPanel Margin="0,6,0,10">
+                            <ui:Button Content="Klasör Ekle" Margin="0,0,8,6" Icon="{ui:SymbolIcon FolderOpen24}" Command="{Binding AddJunkFolderCommand}" />
+                            <ui:Button Content="Tümünü İşaretle" Margin="0,0,8,6" Command="{Binding SelectAllJunkCommand}" />
+                            <ui:Button Content="İşaretleri Kaldır" Margin="0,0,8,6" Command="{Binding ClearJunkSelectionCommand}" />
+                            <ui:Button Content="İşaretlileri Geri Dönüşüm Kutusuna Taşı" Appearance="Danger" Margin="0,0,8,6"
+                                       Icon="{ui:SymbolIcon Delete24}" Command="{Binding RecycleJunkCommand}" />
+                        </WrapPanel>
+                        <ItemsControl ItemsSource="{Binding JunkGroups}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <c:ExpanderCard Style="{StaticResource ItemCard}"
+                                                    Title="{Binding Name}"
+                                                    Subtitle="{Binding Subtitle}"
+                                                    Image="{Binding Image, Converter={StaticResource ImageKey}}"
+                                                    IsExpanded="{Binding IsExpanded, Mode=TwoWay}">
+                                        <ItemsControl ItemsSource="{Binding Items}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Background="{StaticResource InsetBrush}" CornerRadius="6" Padding="10,7" Margin="0,0,0,5">
+                                                        <DockPanel>
+                                                            <CheckBox DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,8,0"
+                                                                      IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                                            <ui:Button DockPanel.Dock="Right" Content="Konumu Aç" VerticalAlignment="Center" Margin="10,0,0,0"
+                                                                       Command="{Binding DataContext.OpenLocationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                       CommandParameter="{Binding}" />
+                                                            <StackPanel VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                                <TextBlock Text="{Binding Summary}" Style="{StaticResource Mono}" Opacity="0.7" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+                                                                <TextBlock Text="{Binding Reason}" Style="{StaticResource Muted}" FontSize="11.5" />
+                                                            </StackPanel>
+                                                        </DockPanel>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </c:ExpanderCard>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0"
+                                   Text="Windows ve program klasörleri, AppData ve yazılım projelerinin çalışma klasörleri (bin, obj, node_modules, .git) taranmaz. Son 24 saatte değişen dosyalar listelenmez; o an kullanımda olabilirler. Windows'un kendi geçici dosyaları, önbellekler ve güncelleme artıkları Debloat &amp; Derin Temizlik sekmesindedir." />
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <!-- ============================ DÜZENLEYİCİ ============================ -->
+                <TextBlock Text="DÜZENLE" Style="{StaticResource SectionLabel}" />
+
+                <c:ExpanderCard Title="Dosya Düzenleyici"
+                                Subtitle="{Binding OrganizeSubtitle}"
+                                HeroText="Masaüstü ya da İndirilenler gibi dağılmış bir klasörü toparlar: içindeki dosyaları türüne (Belgeler, Resimler, Videolar...) ya da tarihine göre alt klasörlere taşır. Önce ne yapacağını gösterir; siz onaylamadan hiçbir dosya yerinden oynamaz ve yapılan düzenleme tek tıkla geri alınır."
+                                Image="pack://application:,,,/Assets/Images/duzenle.png"
+                                IsExpanded="{Binding IsOrganizeExpanded, Mode=TwoWay}">
+                    <c:ExpanderCard.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" Margin="0,0,10,0"
+                                             Visibility="{Binding IsOrganizeBusy, Converter={StaticResource BoolToVis}}" />
+                            <ui:Button Content="Önizleme Çıkar" Appearance="Primary" Icon="{ui:SymbolIcon Search24}"
+                                       Command="{Binding PreviewOrganizeCommand}" />
+                        </StackPanel>
+                    </c:ExpanderCard.Header>
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <ui:Button DockPanel.Dock="Right" Content="Klasör Seç" Margin="8,0,0,0" Icon="{ui:SymbolIcon FolderOpen24}"
+                                       Command="{Binding PickOrganizeFolderCommand}" />
+                            <ui:TextBox PlaceholderText="Düzenlenecek klasör"
+                                        Text="{Binding OrganizeFolder, UpdateSourceTrigger=PropertyChanged}" />
+                        </DockPanel>
+                        <WrapPanel Margin="0,0,0,8">
+                            <ComboBox Width="360" Margin="0,0,8,6" ItemsSource="{Binding OrganizeModes}" SelectedIndex="{Binding OrganizeModeIndex, Mode=TwoWay}" />
+                            <ui:Button Content="Düzenlemeyi Uygula" Appearance="Success" Margin="0,0,8,6"
+                                       IsEnabled="{Binding HasPlan}" Command="{Binding ApplyOrganizeCommand}" />
+                            <ui:Button Content="Son Düzenlemeyi Geri Al" Margin="0,0,8,6" Icon="{ui:SymbolIcon ArrowSync24}"
+                                       IsEnabled="{Binding CanUndo}" Command="{Binding UndoOrganizeCommand}" />
+                        </WrapPanel>
+                        <TextBlock Text="{Binding UndoText}" Style="{StaticResource Muted}" FontSize="12" Margin="0,0,0,8"
+                                   Visibility="{Binding UndoText, Converter={StaticResource NullToVis}}" />
+                        <ItemsControl ItemsSource="{Binding OrganizeGroups}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <c:ExpanderCard Style="{StaticResource ItemCard}"
+                                                    Title="{Binding Name}"
+                                                    Subtitle="{Binding Subtitle}"
+                                                    Image="{Binding Image, Converter={StaticResource ImageKey}}">
+                                        <ItemsControl ItemsSource="{Binding Moves}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding FileName}" Style="{StaticResource Mono}" FontSize="12" Opacity="0.85" Margin="0,0,0,3" TextTrimming="CharacterEllipsis" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </c:ExpanderCard>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0"
+                                   Text="Yalnızca seçtiğiniz klasörün içindeki dosyalar taşınır; mevcut alt klasörlere, kısayollara, gizli dosyalara ve yarım kalmış indirmelere dokunulmaz. Aynı adda dosya varsa üzerine yazılmaz, adına (2) eklenir. Sürücü kökü, Windows, program klasörleri ve kullanıcı klasörünün kendisi düzenlenemez." />
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <!-- ============================ PARÇALAYICI ============================ -->
+                <TextBlock Text="KALICI OLARAK YOK ET" Style="{StaticResource SectionLabel}" />
+
+                <c:ExpanderCard Title="Dosya Parçalayıcı"
+                                Subtitle="{Binding ShredSubtitle}"
+                                HeroText="Normal silinen bir dosya diskte durmaya devam eder ve kurtarma programlarıyla geri getirilebilir. Parçalayıcı, dosyanın içeriğinin üzerine rastgele veri yazar, adını ve tarihini bozar, sonra siler. Bilgisayarı satmadan ya da devretmeden önce, kimlik fotokopisi, sözleşme, banka dökümü gibi dosyalar için kullanın. Bu işlem GERİ ALINAMAZ."
+                                Image="pack://application:,,,/Assets/Images/parcalayici.png"
+                                IsExpanded="{Binding IsShredExpanded, Mode=TwoWay}">
+                    <c:ExpanderCard.Header>
+                        <ui:Button Content="Listedekileri Parçala" Appearance="Danger" Icon="{ui:SymbolIcon Delete24}"
+                                   Command="{Binding ShredCommand}" />
+                    </c:ExpanderCard.Header>
+                    <StackPanel>
+                        <WrapPanel Margin="0,0,0,8">
+                            <ui:Button Content="Dosya Ekle" Appearance="Primary" Margin="0,0,8,6" Command="{Binding AddShredFilesCommand}" />
+                            <ui:Button Content="Klasör Ekle" Margin="0,0,8,6" Icon="{ui:SymbolIcon FolderOpen24}" Command="{Binding AddShredFolderCommand}" />
+                            <ui:Button Content="Listeyi Boşalt" Margin="0,0,8,6" Command="{Binding ClearShredListCommand}" />
+                            <ComboBox Width="340" Margin="0,0,8,6" ItemsSource="{Binding PassOptions}" SelectedIndex="{Binding PassIndex, Mode=TwoWay}" />
+                        </WrapPanel>
+                        <ItemsControl ItemsSource="{Binding ShredItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource InsetBrush}" CornerRadius="6" Padding="10,7" Margin="0,0,0,5">
+                                        <DockPanel>
+                                            <Image DockPanel.Dock="Left" Width="30" Height="30" Margin="0,0,10,0"
+                                                   Source="{Binding Image, Converter={StaticResource ImageKey}}" />
+                                            <ui:Button DockPanel.Dock="Right" Content="Listeden Çıkar" VerticalAlignment="Center" Margin="10,0,0,0"
+                                                       Command="{Binding DataContext.RemoveShredItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                       CommandParameter="{Binding}" />
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding State}" VerticalAlignment="Center" Margin="10,0,0,0"
+                                                       FontWeight="SemiBold" Foreground="{StaticResource CautionBrush}" />
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Summary}" Style="{StaticResource Mono}" Opacity="0.7" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Border Background="{StaticResource DangerBackgroundBrush}" CornerRadius="6" Padding="12,9" Margin="0,8,0,0">
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5"
+                                       Text="Bilmeniz gerekenler: (1) SSD ve USB belleklerde aygıt, üzerine yazılan veriyi başka bir hücreye yazabilir; bu yüzden orada parçalama %100 garanti değildir. Kesin sonuç için sürücü şifrelemesi (BitLocker) ya da üreticinin güvenli silme aracı gerekir. (2) Dosyanın OneDrive, e-posta, yedek ya da gölge kopyadaki eşleri silinmez. (3) Başka bir programda açık olan dosya parçalanamaz; önce programı kapatın." />
+                        </Border>
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <c:ExpanderCard Title="Daha Önce Silinenlerin İzini Yok Et"
+                                Subtitle="Sürücünün boş alanının üzerine yazar; eskiden normal yolla silinmiş dosyalar kurtarılamaz olur"
+                                HeroText="Geçmişte Geri Dönüşüm Kutusu'nu boşaltarak sildiğiniz dosyalar hâlâ kurtarılabilir olabilir. Bu araç Windows'un kendi cipher /w komutuyla sürücünün boş alanını üç geçişte doldurur. Mevcut dosyalarınıza dokunmaz. Büyük disklerde saatler sürer."
+                                Image="pack://application:,,,/Assets/Images/disk.png">
+                    <StackPanel>
+                        <WrapPanel>
+                            <TextBlock Text="Sürücü:" VerticalAlignment="Center" Margin="0,0,8,6" />
+                            <ComboBox Width="110" Margin="0,0,8,6" ItemsSource="{Binding Drives}" SelectedItem="{Binding SelectedDrive, Mode=TwoWay}" />
+                            <ui:Button Content="Boş Alanı Sil" Appearance="Caution" Margin="0,0,8,6" Command="{Binding WipeFreeSpaceCommand}" />
+                        </WrapPanel>
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,4,0,0"
+                                   Text="İşlem sırasında disk geçici olarak dolu görünür; bittiğinde alan geri gelir. Terminaldeki İptal Et düğmesiyle istediğiniz an durdurabilirsiniz. SSD'lerde gereksiz yazma yükü oluşturur; SSD'de TRIM açıksa silinen veriler zaten kısa sürede temizlenir." />
+                    </StackPanel>
+                </c:ExpanderCard>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Terminal -->
+        <c:ExpanderCard Grid.Row="2"
+                        Margin="0,10,0,0"
+                        Title="İşlem Terminali"
+                        Subtitle="{Binding RunningTitle}"
+                        Image="pack://application:,,,/Assets/Images/terminal.png"
+                        ImageSize="34"
+                        ShowHero="False"
+                        IsExpanded="{Binding IsTerminalOpen, Mode=TwoWay}">
+            <c:ExpanderCard.Header>
+                <StackPanel Orientation="Horizontal">
+                    <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" Margin="0,0,10,0"
+                                     Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}" />
+                    <ui:Button Content="İptal Et" Appearance="Danger" Margin="0,0,6,0"
+                               IsEnabled="{Binding IsRunning}" Command="{Binding CancelCommand}" />
+                    <ui:Button Content="Temizle" Command="{Binding ClearConsoleCommand}" />
+                </StackPanel>
+            </c:ExpanderCard.Header>
+            <TextBox Style="{StaticResource Terminal}" Text="{Binding Console.Text, Mode=OneWay}" />
+        </c:ExpanderCard>
+
+        <TextBlock Grid.Row="3" Text="{Binding Status}" Style="{StaticResource StatusText}" />
+    </Grid>
+</UserControl>

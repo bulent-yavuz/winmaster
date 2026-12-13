@@ -1,0 +1,161 @@
+<UserControl x:Class="WinMasterPro.Views.ProcessView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:WinMasterPro.Controls">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,14">
+            <c:AnimatedImage DockPanel.Dock="Left" Width="92" Height="92" Margin="0,0,8,0" Source="pack://application:,,,/Assets/Images/surec.png" />
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Süreçler &amp; Servisler" Style="{StaticResource PageTitle}" />
+                <TextBlock Style="{StaticResource PageSubtitle}"
+                           Text="Şu anda çalışan programlar ve ne kadar bellek / işlemci kullandıkları, arka planda çalışan Windows servisleri ve bilgisayarı zamanlayarak kapatma." />
+            </StackPanel>
+        </DockPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+            <StackPanel>
+                <TextBlock Text="ÇALIŞAN PROGRAMLAR" Style="{StaticResource SectionLabel}" Margin="2,0,0,8" />
+
+                <c:ExpanderCard Title="Çalışan Programlar"
+                                Subtitle="{Binding ProcessSubtitle}"
+                                HeroText="Bilgisayarı yavaşlatan programı bulun: liste bellek kullanımına göre sıralıdır, aynı programın birden çok süreci tek satırda toplanır. Yanıt vermeyen ya da kapanmayan bir programı buradan sonlandırabilirsiniz."
+                                Image="pack://application:,,,/Assets/Images/surec.png"
+                                IsExpanded="{Binding IsProcessExpanded, Mode=TwoWay}">
+                    <c:ExpanderCard.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" Margin="0,0,10,0"
+                                             Visibility="{Binding IsProcessBusy, Converter={StaticResource BoolToVis}}" />
+                            <ui:Button Content="Yenile" Appearance="Primary" Icon="{ui:SymbolIcon ArrowSync24}" Command="{Binding RefreshProcessesCommand}" />
+                        </StackPanel>
+                    </c:ExpanderCard.Header>
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <ui:Button DockPanel.Dock="Right" Content="Görev Yöneticisi" Margin="8,0,0,0" Command="{Binding OpenTaskManagerCommand}" />
+                            <CheckBox DockPanel.Dock="Right" Content="Sistem süreçlerini de göster" VerticalAlignment="Center" Margin="12,0,0,0"
+                                      IsChecked="{Binding ShowSystemProcesses, Mode=TwoWay}" />
+                            <ui:TextBox PlaceholderText="Program adı ya da üretici ara..." Text="{Binding ProcessSearch, UpdateSourceTrigger=PropertyChanged}" />
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding Processes}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <c:ExpanderCard Style="{StaticResource ItemCard}" Title="{Binding Title}" Subtitle="{Binding Subtitle}"
+                                                    Image="{Binding Image, Converter={StaticResource ImageKey}}">
+                                        <c:ExpanderCard.Header>
+                                            <Border Style="{StaticResource StateBadge}">
+                                                <TextBlock Text="{Binding BadgeText}" Style="{StaticResource StateBadgeText}" />
+                                            </Border>
+                                        </c:ExpanderCard.Header>
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Mono}" Opacity="0.8" TextWrapping="Wrap">
+                                                <Run Text="{Binding Path, Mode=OneWay, StringFormat='Dosya: {0}'}" />
+                                                <LineBreak />
+                                                <Run Text="{Binding StartedText, Mode=OneWay, StringFormat='Başlangıç: {0}'}" />
+                                            </TextBlock>
+                                            <WrapPanel Margin="0,8,0,0">
+                                                <ui:Button Content="Sonlandır" Appearance="Danger" Margin="0,0,8,6" Icon="{ui:SymbolIcon Delete24}"
+                                                           Visibility="{Binding CanKill, Converter={StaticResource BoolToVis}}"
+                                                           Command="{Binding DataContext.KillCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                <ui:Button Content="Dosya Konumunu Aç" Margin="0,0,8,6" Icon="{ui:SymbolIcon FolderOpen24}"
+                                                           Visibility="{Binding HasPath, Converter={StaticResource BoolToVis}}"
+                                                           Command="{Binding DataContext.OpenProcessLocationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                <ui:Button Content="İnternette Ara (nedir?)" Margin="0,0,8,6" Icon="{ui:SymbolIcon Search24}"
+                                                           Command="{Binding DataContext.SearchProcessCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </c:ExpanderCard>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0"
+                                   Text="İşlemci yüzdesi, 'Yenile'ye basıldığı andaki yaklaşık bir saniyelik ölçümdür; sürekli izlemek için Görev Yöneticisi'ni kullanın. Windows'un çalışması için gereken süreçler (csrss, lsass, svchost...) sonlandırılamaz." />
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <TextBlock Text="SERVİSLER" Style="{StaticResource SectionLabel}" />
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+                    <DockPanel>
+                        <ui:Button DockPanel.Dock="Right" Content="Windows Hizmetler Penceresi" Margin="8,0,0,0" Command="{Binding OpenServicesConsoleCommand}" />
+                        <ui:Button DockPanel.Dock="Right" Content="Yenile" Margin="8,0,0,0" Icon="{ui:SymbolIcon ArrowSync24}" Command="{Binding RefreshServicesCommand}" />
+                        <ui:ProgressRing DockPanel.Dock="Right" IsIndeterminate="True" Width="20" Height="20" Margin="8,0,0,0"
+                                         Visibility="{Binding IsServiceBusy, Converter={StaticResource BoolToVis}}" />
+                        <StackPanel>
+                            <ui:TextBox PlaceholderText="Servis adı ya da açıklaması ara..." Text="{Binding ServiceSearch, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Text="{Binding ServiceSubtitle}" Style="{StaticResource Muted}" FontSize="12" Margin="2,6,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <ItemsControl ItemsSource="{Binding ServiceGroups}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <c:ExpanderCard Title="{Binding Name}" Subtitle="{Binding Subtitle}" HeroText="{Binding Description}"
+                                            Image="{Binding Image, Converter={StaticResource ImageKey}}"
+                                            IsExpanded="{Binding IsExpanded, Mode=TwoWay}">
+                                <ItemsControl ItemsSource="{Binding Items}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <c:ExpanderCard Style="{StaticResource ItemCard}" Title="{Binding Title}" Subtitle="{Binding Subtitle}"
+                                                            Image="{Binding Image, Converter={StaticResource ImageKey}}">
+                                                <c:ExpanderCard.Header>
+                                            <Border Style="{StaticResource StateBadge}">
+                                                <TextBlock Text="{Binding BadgeText}" Style="{StaticResource StateBadgeText}" />
+                                            </Border>
+                                        </c:ExpanderCard.Header>
+                                                <StackPanel>
+                                                    <TextBlock Text="Kapatılabilir mi?" FontWeight="SemiBold" Foreground="{StaticResource SuccessBrush}" Margin="0,0,0,2"
+                                                               Visibility="{Binding HasAdvice, Converter={StaticResource BoolToVis}}" />
+                                                    <TextBlock Text="{Binding Advice}" TextWrapping="Wrap" Margin="0,0,0,8"
+                                                               Visibility="{Binding HasAdvice, Converter={StaticResource BoolToVis}}" />
+                                                    <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Style="{StaticResource Muted}" />
+                                                    <TextBlock Style="{StaticResource Mono}" Opacity="0.75" FontSize="11.5" TextWrapping="Wrap" Margin="0,6,0,0">
+                                                        <Run Text="{Binding PathName, Mode=OneWay}" />
+                                                        <LineBreak />
+                                                        <Run Text="{Binding Account, Mode=OneWay, StringFormat='Hesap: {0}'}" />
+                                                    </TextBlock>
+                                                    <WrapPanel Margin="0,8,0,0" IsEnabled="{Binding CanChange}">
+                                                        <ui:Button Content="Başlat" Margin="0,0,8,6" Command="{Binding DataContext.StartServiceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                        <ui:Button Content="Durdur" Margin="0,0,16,6" Command="{Binding DataContext.StopServiceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                        <TextBlock Text="Başlangıç:" VerticalAlignment="Center" Margin="0,0,8,6" />
+                                                        <ui:Button Content="Otomatik" Margin="0,0,8,6" Command="{Binding DataContext.SetAutoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                        <ui:Button Content="Elle" Margin="0,0,8,6" Command="{Binding DataContext.SetManualCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                        <ui:Button Content="Devre Dışı" Appearance="Danger" Margin="0,0,8,6" Command="{Binding DataContext.SetDisabledCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                    </WrapPanel>
+                                                    <TextBlock Text="Bu servis Windows'un çalışması için gerekli olduğundan değiştirilemez." Style="{StaticResource Muted}" FontSize="12"
+                                                               Visibility="{Binding IsProtected, Converter={StaticResource BoolToVis}}" />
+                                                </StackPanel>
+                                            </c:ExpanderCard>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </c:ExpanderCard>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Text="ZAMANLAYICI" Style="{StaticResource SectionLabel}" />
+
+                <c:ExpanderCard Title="Kapatma Zamanlayıcısı"
+                                Subtitle="{Binding TimerSubtitle}"
+                                HeroText="Uzun bir indirme, yedekleme ya da kopyalama bitince bilgisayarın kendiliğinden kapanması için. Süre dolduğunda açık programlar kapatılır."
+                                Image="pack://application:,,,/Assets/Images/zaman.png">
+                    <WrapPanel>
+                        <ComboBox Width="190" Margin="0,0,8,6" ItemsSource="{Binding TimerOptions}" SelectedIndex="{Binding TimerIndex, Mode=TwoWay}" />
+                        <ui:Button Content="Bilgisayarı Kapat" Appearance="Primary" Margin="0,0,8,6" Command="{Binding ScheduleShutdownCommand}" />
+                        <ui:Button Content="Yeniden Başlat" Margin="0,0,8,6" Command="{Binding ScheduleRestartCommand}" />
+                        <ui:Button Content="Zamanlayıcıyı İptal Et" Margin="0,0,8,6" Command="{Binding CancelShutdownCommand}" />
+                    </WrapPanel>
+                </c:ExpanderCard>
+            </StackPanel>
+        </ScrollViewer>
+
+        <TextBlock Grid.Row="2" Text="{Binding Status}" Style="{StaticResource StatusText}" />
+    </Grid>
+</UserControl>

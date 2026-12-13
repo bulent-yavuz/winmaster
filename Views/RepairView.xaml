@@ -1,0 +1,143 @@
+<UserControl x:Class="WinMasterPro.Views.RepairView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:WinMasterPro.Controls">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,14">
+            <c:AnimatedImage DockPanel.Dock="Left" Width="92" Height="92" Margin="0,0,8,0" Source="pack://application:,,,/Assets/Images/onarim.png" />
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Hatalı Programlar &amp; Onarım Merkezi" Style="{StaticResource PageTitle}" />
+                <TextBlock Style="{StaticResource PageSubtitle}"
+                           Text="Önce hangi programların çöktüğüne bakın, sonra sorunun türüne uyan onarım kategorisini açın. Çalışan onarımın çıktısı alttaki terminalde canlı görünür." />
+            </StackPanel>
+        </DockPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+            <StackPanel>
+                <TextBlock Text="HATALI PROGRAMLAR" Style="{StaticResource SectionLabel}" Margin="2,0,0,8" />
+
+                <!-- Çöken ve donan programlar -->
+                <c:ExpanderCard Title="Çöken ve Donan Programlar"
+                                Subtitle="{Binding CrashStatus}"
+                                Image="pack://application:,,,/Assets/Images/cokme.png">
+                    <c:ExpanderCard.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" Margin="0,0,10,0"
+                                             Visibility="{Binding IsLoadingCrashes, Converter={StaticResource BoolToVis}}" />
+                            <ui:Button Content="Yenile" Icon="{ui:SymbolIcon ArrowSync24}"
+                                       Command="{Binding LoadCrashesCommand}" />
+                        </StackPanel>
+                    </c:ExpanderCard.Header>
+
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,10">
+                            <ui:Button DockPanel.Dock="Right" Content="Güvenilirlik İzleyicisi" VerticalAlignment="Top" Margin="12,0,0,0"
+                                       Command="{Binding OpenReliabilityMonitorCommand}" />
+                            <StackPanel>
+                                <TextBlock Text="En sık çökenler" FontWeight="SemiBold" Margin="0,0,0,2" />
+                                <ItemsControl ItemsSource="{Binding Summaries}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Text}" Style="{StaticResource Muted}" FontSize="12" Margin="0,1" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <ItemsControl ItemsSource="{Binding Crashes}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <c:ExpanderCard Style="{StaticResource ItemCard}"
+                                                    Title="{Binding AppName}"
+                                                    Subtitle="{Binding Summary}"
+                                                    Image="pack://application:,,,/Assets/Images/cokme.png">
+                                        <StackPanel>
+                                            <TextBlock Text="Teşhis" FontWeight="SemiBold" Margin="0,0,0,2" Foreground="{StaticResource CautionBrush}" />
+                                            <TextBlock Text="{Binding Diagnosis}" TextWrapping="Wrap" />
+                                            <TextBlock Text="Ne yapmalı?" FontWeight="SemiBold" Margin="0,10,0,2" Foreground="{StaticResource SuccessBrush}" />
+                                            <TextBlock Text="{Binding Suggestion}" TextWrapping="Wrap" />
+                                            <TextBlock Style="{StaticResource Mono}" Opacity="0.7" Margin="0,10,0,0">
+                                                <Run Text="{Binding AppPath, Mode=OneWay}" />
+                                                <Run Text="{Binding AppVersion, Mode=OneWay, StringFormat='  (sürüm {0})'}" />
+                                                <Run Text="{Binding ExceptionCode, Mode=OneWay, StringFormat='  kod: {0}'}" />
+                                            </TextBlock>
+                                            <ui:Button Content="Program Konumunu Aç" Margin="0,8,0,0" Icon="{ui:SymbolIcon FolderOpen24}"
+                                                       Command="{Binding DataContext.OpenCrashLocationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                       CommandParameter="{Binding}" />
+                                        </StackPanel>
+                                    </c:ExpanderCard>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <TextBlock Text="ONARIM ARAÇLARI" Style="{StaticResource SectionLabel}" />
+
+                <!-- Onarım kategorileri -->
+                <ItemsControl ItemsSource="{Binding RepairGroups}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <c:ExpanderCard Title="{Binding Name}"
+                                            Subtitle="{Binding Subtitle}"
+                                        HeroText="{Binding Description}"
+                                            Image="{Binding Image, Converter={StaticResource ImageKey}}"
+                                            IsExpanded="{Binding IsExpanded, Mode=TwoWay}">
+                                <ItemsControl ItemsSource="{Binding Items}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <c:ExpanderCard Style="{StaticResource ItemCard}"
+                                                            Title="{Binding Title}"
+                                                            Subtitle="{Binding Duration, StringFormat='Tahmini süre: {0}'}"
+                                                            Image="{Binding Image, Converter={StaticResource ImageKey}}">
+                                                <c:ExpanderCard.Header>
+                                                    <ui:Button Content="Çalıştır" Appearance="Primary"
+                                                               Icon="{ui:SymbolIcon Play24}"
+                                                               Command="{Binding DataContext.RunRepairCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                               CommandParameter="{Binding}" />
+                                                </c:ExpanderCard.Header>
+                                                <TextBlock Text="{Binding Description}" Style="{StaticResource Muted}" />
+                                            </c:ExpanderCard>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </c:ExpanderCard>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Canlı terminal: onarım başlayınca kendiliğinden açılır -->
+        <c:ExpanderCard Grid.Row="2"
+                        Margin="0,10,0,0"
+                        Title="Canlı Terminal"
+                        Subtitle="{Binding RunningTitle}"
+                        Image="pack://application:,,,/Assets/Images/klavye.png"
+                        ImageSize="34"
+                        ShowHero="False"
+                        IsExpanded="{Binding IsTerminalOpen, Mode=TwoWay}">
+            <c:ExpanderCard.Header>
+                <StackPanel Orientation="Horizontal">
+                    <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" Margin="0,0,10,0"
+                                     Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}" />
+                    <ui:Button Content="İptal Et" Appearance="Danger" Margin="0,0,6,0"
+                               IsEnabled="{Binding IsRunning}"
+                               Command="{Binding CancelCommand}" />
+                    <ui:Button Content="Kopyala" Margin="0,0,6,0" Icon="{ui:SymbolIcon Copy24}"
+                               Command="{Binding CopyConsoleCommand}" />
+                    <ui:Button Content="Temizle" Command="{Binding ClearConsoleCommand}" />
+                </StackPanel>
+            </c:ExpanderCard.Header>
+            <TextBox Style="{StaticResource Terminal}" Text="{Binding Console.Text, Mode=OneWay}" />
+        </c:ExpanderCard>
+    </Grid>
+</UserControl>

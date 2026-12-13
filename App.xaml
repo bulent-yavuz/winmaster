@@ -1,0 +1,304 @@
+<Application x:Class="WinMasterPro.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:conv="clr-namespace:WinMasterPro.Converters"
+             xmlns:c="clr-namespace:WinMasterPro.Controls">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ui:ThemesDictionary Theme="Dark" />
+                <ui:ControlsDictionary />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Dönüştürücüler -->
+            <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
+            <conv:InverseBoolConverter x:Key="InverseBool" />
+            <conv:NullToVisibilityConverter x:Key="NullToVis" />
+            <conv:HealthLevelToBrushConverter x:Key="HealthBrush" />
+            <conv:ImageKeyConverter x:Key="ImageKey" />
+            <conv:ThumbnailConverter x:Key="Thumbnail" />
+
+            <!-- Ortak renkler -->
+            <SolidColorBrush x:Key="DangerBrush" Color="#FF6B6B" />
+            <SolidColorBrush x:Key="DangerBackgroundBrush" Color="#33D13438" />
+            <SolidColorBrush x:Key="CautionBrush" Color="#F2B84B" />
+            <SolidColorBrush x:Key="SuccessBrush" Color="#5FD08A" />
+            <SolidColorBrush x:Key="AccentSoftBrush" Color="#334CC2FF" />
+            <SolidColorBrush x:Key="InsetBrush" Color="#26000000" />
+
+            <!-- Kart -->
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="16" />
+                <Setter Property="Margin" Value="0,0,0,12" />
+            </Style>
+
+            <!-- Küçük etiket (kategori / risk / durum rozeti) -->
+            <Style x:Key="Badge" TargetType="Border">
+                <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="Padding" Value="8,2" />
+                <Setter Property="Margin" Value="0,0,6,0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+
+            <!-- Durum rozeti: BadgeKind = bad (kırmızı) / warn (sarı) / off (gri) / ok (yeşil) -->
+            <Style x:Key="StateBadge" TargetType="Border" BasedOn="{StaticResource Badge}">
+                <Setter Property="Background" Value="#2238C172" />
+                <Setter Property="Margin" Value="0" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding BadgeKind}" Value="bad">
+                        <Setter Property="Background" Value="#55D13438" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding BadgeKind}" Value="warn">
+                        <Setter Property="Background" Value="#44D98E04" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding BadgeKind}" Value="off">
+                        <Setter Property="Background" Value="#33FFFFFF" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="StateBadgeText" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding BadgeKind}" Value="bad">
+                        <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding BadgeKind}" Value="warn">
+                        <Setter Property="Foreground" Value="{StaticResource CautionBrush}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding BadgeKind}" Value="off">
+                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <!-- Büyük ölçüm rakamı (hız testi, canlı hız) -->
+            <Style x:Key="BigNumber" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="34" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+            </Style>
+
+            <!-- Metin stilleri -->
+            <Style x:Key="PageTitle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="22" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+            <Style x:Key="PageSubtitle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="Margin" Value="0,2,0,0" />
+            </Style>
+            <Style x:Key="SectionLabel" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Opacity" Value="0.6" />
+                <Setter Property="Margin" Value="2,10,0,8" />
+            </Style>
+            <Style x:Key="SectionTitle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+            <Style x:Key="Muted" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <Style x:Key="Mono" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="Consolas" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <Style x:Key="StatusText" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="Margin" Value="2,8,0,0" />
+            </Style>
+
+            <!-- Ad / değer satırı (InfoPair) -->
+            <DataTemplate x:Key="PairTemplate">
+                <Grid Margin="0,0,0,5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="270" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="{Binding Label}" Style="{StaticResource Muted}" FontSize="12" Margin="0,0,12,0" />
+                    <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                </Grid>
+            </DataTemplate>
+
+            <!-- Sayfa başlığındaki büyük görsel -->
+            <Style x:Key="PageImage" TargetType="Image">
+                <Setter Property="Width" Value="56" />
+                <Setter Property="Height" Value="56" />
+                <Setter Property="Margin" Value="0,0,14,0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality" />
+            </Style>
+
+            <!-- Canlı terminal -->
+            <Style x:Key="Terminal" TargetType="TextBox">
+                <Setter Property="Background" Value="#0C0C0C" />
+                <Setter Property="Foreground" Value="#D4D4D4" />
+                <Setter Property="CaretBrush" Value="#D4D4D4" />
+                <Setter Property="BorderBrush" Value="#333333" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="FontFamily" Value="Consolas" />
+                <Setter Property="FontSize" Value="12.5" />
+                <Setter Property="Padding" Value="8" />
+                <Setter Property="Height" Value="230" />
+                <Setter Property="IsReadOnly" Value="True" />
+                <Setter Property="IsUndoEnabled" Value="False" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="AcceptsReturn" Value="True" />
+                <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+                <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+                <Setter Property="VerticalContentAlignment" Value="Top" />
+                <Setter Property="conv:TextBoxBehaviors.AutoScroll" Value="True" />
+            </Style>
+
+            <!-- ============================================================
+                 ExpanderCard: yalnızca başlığı görünen, tıklanınca açılan kart.
+                 Varsayılan stil = KATEGORİ kartı. "ItemCard" = kategori içindeki tek öğe.
+                 Döndürme, üzerine gelme ve belirme canlandırmaları denetimin kodundadır.
+                 ============================================================ -->
+            <Style TargetType="{x:Type c:ExpanderCard}">
+                <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Margin" Value="0,0,0,10" />
+                <Setter Property="Padding" Value="14,2,14,14" />
+                <Setter Property="ImageSize" Value="46" />
+                <Setter Property="TitleSize" Value="16" />
+                <Setter Property="HeaderPadding" Value="14,12,8,12" />
+                <Setter Property="ShowHero" Value="True" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type c:ExpanderCard}">
+                            <Border x:Name="PART_Root"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="8"
+                                    SnapsToDevicePixels="True">
+                                <StackPanel>
+                                    <!-- BAŞLIK -->
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <Border x:Name="PART_Hover" Grid.ColumnSpan="2" CornerRadius="8" />
+
+                                        <ToggleButton x:Name="PART_Header"
+                                                      Grid.Column="0"
+                                                      Style="{x:Null}"
+                                                      Background="Transparent"
+                                                      BorderThickness="0"
+                                                      HorizontalContentAlignment="Stretch"
+                                                      Cursor="Hand"
+                                                      Padding="{TemplateBinding HeaderPadding}"
+                                                      IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                            <ToggleButton.Template>
+                                                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                                    <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+                                                        <ContentPresenter />
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </ToggleButton.Template>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Grid x:Name="PART_Chevron" Grid.Column="0" Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center">
+                                                    <Path Data="M 0,0 L 6,6 L 0,12"
+                                                          Stroke="{DynamicResource TextFillColorSecondaryBrush}"
+                                                          StrokeThickness="2"
+                                                          StrokeStartLineCap="Round"
+                                                          StrokeEndLineCap="Round"
+                                                          StrokeLineJoin="Round"
+                                                          HorizontalAlignment="Center"
+                                                          VerticalAlignment="Center" />
+                                                </Grid>
+                                                <Image Grid.Column="1"
+                                                       Source="{TemplateBinding Image}"
+                                                       Width="{TemplateBinding ImageSize}"
+                                                       Height="{TemplateBinding ImageSize}"
+                                                       Margin="0,0,12,0"
+                                                       VerticalAlignment="Center"
+                                                       RenderOptions.BitmapScalingMode="HighQuality" />
+                                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                                    <TextBlock Text="{TemplateBinding Title}"
+                                                               FontSize="{TemplateBinding TitleSize}"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{TemplateBinding Subtitle}"
+                                                               FontSize="12"
+                                                               Margin="0,2,0,0"
+                                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               Visibility="{Binding Subtitle, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToVis}}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </ToggleButton>
+
+                                        <!-- Başlığın sağındaki içerik: anahtar, düğme, rozet -->
+                                        <ContentPresenter Grid.Column="1"
+                                                          ContentSource="Header"
+                                                          VerticalAlignment="Center"
+                                                          Margin="8,0,14,0" />
+                                    </Grid>
+
+                                    <!-- GÖVDE: canlandırılarak açılır -->
+                                    <c:RevealPanel IsOpen="{TemplateBinding IsExpanded}">
+                                        <StackPanel Margin="{TemplateBinding Padding}">
+                                            <!-- Kategori açılınca: büyük canlı görsel + açıklama -->
+                                            <Border Background="{StaticResource InsetBrush}" CornerRadius="8" Padding="12,6,16,6" Margin="0,2,0,12"
+                                                    Visibility="{Binding ShowHero, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BoolToVis}}">
+                                                <DockPanel>
+                                                    <c:AnimatedImage DockPanel.Dock="Left" Width="118" Height="118" Margin="0,0,14,0"
+                                                                     Source="{TemplateBinding Image}" />
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="{TemplateBinding Title}" FontSize="20" FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" />
+                                                        <TextBlock Text="{TemplateBinding HeroText}" Margin="0,4,0,0" TextWrapping="Wrap"
+                                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                                   Visibility="{Binding HeroText, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToVis}}" />
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Border>
+                                            <ContentPresenter />
+                                        </StackPanel>
+                                    </c:RevealPanel>
+                                </StackPanel>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="ItemCard" TargetType="{x:Type c:ExpanderCard}" BasedOn="{StaticResource {x:Type c:ExpanderCard}}">
+                <Setter Property="Background" Value="{StaticResource InsetBrush}" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Margin" Value="0,0,0,6" />
+                <Setter Property="Padding" Value="12,0,12,12" />
+                <Setter Property="ImageSize" Value="30" />
+                <Setter Property="TitleSize" Value="14" />
+                <Setter Property="HeaderPadding" Value="10,8,6,8" />
+                <Setter Property="ShowHero" Value="False" />
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

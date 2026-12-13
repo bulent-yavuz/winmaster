@@ -1,0 +1,563 @@
+<UserControl x:Class="WinMasterPro.Views.NetworkView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:WinMasterPro.Controls">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,14">
+            <c:AnimatedImage DockPanel.Dock="Left" Width="92" Height="92" Margin="0,0,8,0" Source="pack://application:,,,/Assets/Images/ag.png" />
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Ağ &amp; İnternet Merkezi" Style="{StaticResource PageTitle}" />
+                <TextBlock Style="{StaticResource PageSubtitle}"
+                           Text="İnternet hızınız, modeminiz, kablolu/kablosuz bağlantılarınız, Bluetooth cihazlarınız ve ağ araçları tek yerde. Ayrıntı için bir karta tıklayın." />
+            </StackPanel>
+        </DockPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+            <StackPanel>
+                <!-- ============================ HIZ ============================ -->
+                <TextBlock Text="HIZ" Style="{StaticResource SectionLabel}" Margin="2,0,0,8" />
+
+                <c:ExpanderCard Title="İnternet Hız Testi"
+                                HeroText="Hattınızın gerçek indirme ve yükleme hızını, gecikmesini ve kararlılığını ölçer."
+                                Subtitle="{Binding SpeedSubtitle}"
+                                Image="pack://application:,,,/Assets/Images/hiz.png"
+                                IsExpanded="{Binding IsSpeedExpanded, Mode=TwoWay}">
+                    <c:ExpanderCard.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:Button Content="İptal" Margin="0,0,6,0"
+                                       Visibility="{Binding IsTesting, Converter={StaticResource BoolToVis}}"
+                                       Command="{Binding CancelSpeedTestCommand}" />
+                            <ui:Button Content="Testi Başlat" Appearance="Primary" Icon="{ui:SymbolIcon Play24}"
+                                       IsEnabled="{Binding IsNotTesting}"
+                                       Command="{Binding RunSpeedTestCommand}" />
+                        </StackPanel>
+                    </c:ExpanderCard.Header>
+                    <StackPanel>
+                        <UniformGrid Columns="4" Margin="0,4,0,10">
+                            <StackPanel>
+                                <TextBlock Text="{Binding DownloadText}" Style="{StaticResource BigNumber}" Foreground="{StaticResource SuccessBrush}" />
+                                <TextBlock Text="İndirme (Mbps)" Style="{StaticResource Muted}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="{Binding UploadText}" Style="{StaticResource BigNumber}" Foreground="{StaticResource CautionBrush}" />
+                                <TextBlock Text="Yükleme (Mbps)" Style="{StaticResource Muted}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="{Binding PingText}" Style="{StaticResource BigNumber}" />
+                                <TextBlock Text="Gecikme (ms)" Style="{StaticResource Muted}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="{Binding JitterText}" Style="{StaticResource BigNumber}" />
+                                <TextBlock Text="Jitter (ms)" Style="{StaticResource Muted}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </UniformGrid>
+                        <ProgressBar Height="5" Minimum="0" Maximum="100" Value="{Binding SpeedPercent, Mode=OneWay}" />
+                        <DockPanel Margin="0,6,0,10">
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding LiveMbpsText}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding SpeedPhase}" Style="{StaticResource Muted}" />
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding ConnectionInfo}" ItemTemplate="{StaticResource PairTemplate}" />
+                        <ItemsControl ItemsSource="{Binding History}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Text}" Style="{StaticResource Mono}" Margin="0,1" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,8,0,0"
+                                   Text="Ölçüm Cloudflare'in hız testi sunucularına karşı 4 paralel bağlantıyla yapılır ve yaklaşık 20 saniye sürer. Hızlı hatlarda birkaç yüz MB veri kullanabilir; kotalı bağlantıda dikkat edin. Doğru sonuç için test sırasında başka indirme yapmayın." />
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <c:ExpanderCard Title="Canlı Ağ Hızı"
+                                Subtitle="{Binding LiveSubtitle}"
+                                Image="pack://application:,,,/Assets/Images/guncelleme.png"
+                                IsExpanded="{Binding IsLiveExpanded, Mode=TwoWay}">
+                    <StackPanel>
+                        <UniformGrid Columns="2" Margin="0,4,0,8">
+                            <StackPanel>
+                                <TextBlock Text="{Binding LiveDownText}" Style="{StaticResource BigNumber}" Foreground="{StaticResource SuccessBrush}" />
+                                <TextBlock Text="Şu an indirilen (Mbps)" Style="{StaticResource Muted}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="{Binding LiveUpText}" Style="{StaticResource BigNumber}" Foreground="{StaticResource CautionBrush}" />
+                                <TextBlock Text="Şu an gönderilen (Mbps)" Style="{StaticResource Muted}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </UniformGrid>
+                        <TextBlock Text="{Binding LivePeakText}" HorizontalAlignment="Center" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding LiveAdapterText}" Style="{StaticResource Muted}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,8,0,0"
+                                   Text="Bu kart açıkken, internete çıkan bağdaştırıcıdan o anda geçen veri saniyede bir ölçülür. Bağlantı (link) hızı, bilgisayarla modem arasındaki bağlantının en yüksek hızıdır; internet hızınız değildir." />
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <!-- ============================ AĞ DONANIMI ============================ -->
+                <TextBlock Text="AĞ DONANIMI" Style="{StaticResource SectionLabel}" />
+
+                <c:ExpanderCard Title="Modem / Yönlendirici"
+                                HeroText="Modeminizin markası, modeli, dış IP adresi, hattın en yüksek hızı ve bağlantı süresi."
+                                Subtitle="{Binding ModemSubtitle}"
+                                Image="pack://application:,,,/Assets/Images/modem.png"
+                                IsExpanded="{Binding IsModemExpanded, Mode=TwoWay}">
+                    <c:ExpanderCard.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" Margin="0,0,10,0"
+                                             Visibility="{Binding IsModemBusy, Converter={StaticResource BoolToVis}}" />
+                            <ui:Button Content="Bilgileri Oku" Appearance="Primary" Icon="{ui:SymbolIcon ArrowSync24}"
+                                       Command="{Binding ReadModemCommand}" />
+                        </StackPanel>
+                    </c:ExpanderCard.Header>
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding ModemInfo}" ItemTemplate="{StaticResource PairTemplate}" />
+                        <ui:Button Content="Modem Arayüzünü Tarayıcıda Aç" Margin="0,8,0,0" Icon="{ui:SymbolIcon Open24}"
+                                   Command="{Binding OpenModemPageCommand}" />
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,8,0,0"
+                                   Text="Marka, model, hat hızı ve bağlantı süresi modemden UPnP ile, parola gerekmeden okunur; modemde UPnP kapalıysa bu satırlar gelmez. Sinyal/gürültü oranı (SNR) ve hat zayıflaması gibi değerler markaya özeldir ve yalnızca modemin kendi arayüzünde görülür. Dış IP ve servis sağlayıcı bilgisi internetten sorgulanır." />
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <c:ExpanderCard Title="Ağ Bağdaştırıcıları"
+                                Subtitle="{Binding AdaptersSubtitle}"
+                                Image="pack://application:,,,/Assets/Images/ag.png">
+                    <c:ExpanderCard.Header>
+                        <ui:Button Content="Yenile" Icon="{ui:SymbolIcon ArrowSync24}" Command="{Binding RefreshAdaptersCommand}" />
+                    </c:ExpanderCard.Header>
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Adapters}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <c:ExpanderCard Style="{StaticResource ItemCard}"
+                                                    Title="{Binding Name}"
+                                                    Subtitle="{Binding Summary}"
+                                                    Image="{Binding Image, Converter={StaticResource ImageKey}}">
+                                        <c:ExpanderCard.Header>
+                                            <Border Style="{StaticResource StateBadge}">
+                                                <TextBlock Text="{Binding BadgeText}" Style="{StaticResource StateBadgeText}" />
+                                            </Border>
+                                        </c:ExpanderCard.Header>
+                                        <StackPanel>
+                                            <ItemsControl ItemsSource="{Binding Details}" ItemTemplate="{StaticResource PairTemplate}" />
+                                            <ui:Button Content="Etkinleştir / Devre Dışı Bırak" Margin="0,6,0,0"
+                                                       Command="{Binding DataContext.ToggleAdapterCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                       CommandParameter="{Binding}" />
+                                        </StackPanel>
+                                    </c:ExpanderCard>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ui:Button Content="Windows Ağ Bağlantılarını Aç" Margin="0,6,0,0"
+                                   Command="{Binding OpenNetworkConnectionsCommand}" />
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <c:ExpanderCard Title="Wi-Fi"
+                                HeroText="Kablosuz bağlantınızın sinyali, kanalı ve hızı; kayıtlı ağlar ve çevredeki ağlar."
+                                Subtitle="{Binding WifiSubtitle}"
+                                Image="pack://application:,,,/Assets/Images/wifi.png">
+                    <c:ExpanderCard.Header>
+                        <ui:Button Content="Yenile" Icon="{ui:SymbolIcon ArrowSync24}" Command="{Binding RefreshWifiCommand}" />
+                    </c:ExpanderCard.Header>
+                    <StackPanel>
+                        <TextBlock Text="Şu anki bağlantı" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <ItemsControl ItemsSource="{Binding WifiStatus}" ItemTemplate="{StaticResource PairTemplate}" />
+
+                        <TextBlock Text="Kayıtlı ağlar" FontWeight="SemiBold" Margin="0,10,0,6" />
+                        <ItemsControl ItemsSource="{Binding WifiProfiles}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <c:ExpanderCard Style="{StaticResource ItemCard}"
+                                                    Title="{Binding Name}"
+                                                    Image="pack://application:,,,/Assets/Images/wifi.png">
+                                        <StackPanel>
+                                            <ui:Button Content="Ayrıntıları ve Parolayı Göster" Icon="{ui:SymbolIcon Eye24}"
+                                                       Command="{Binding DataContext.ShowWifiDetailsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                       CommandParameter="{Binding}" />
+                                            <TextBox Text="{Binding Details, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                                                     FontFamily="Consolas" FontSize="12" Margin="0,8,0,0" BorderThickness="0" Background="Transparent"
+                                                     Visibility="{Binding Details, Converter={StaticResource NullToVis}}" />
+                                        </StackPanel>
+                                    </c:ExpanderCard>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <ui:Button Content="Çevredeki Ağları Tara" Margin="0,8,0,0" Icon="{ui:SymbolIcon Search24}"
+                                   Command="{Binding ScanNearbyCommand}" />
+                        <TextBox Text="{Binding NearbyText, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                                 FontFamily="Consolas" FontSize="12" Margin="0,8,0,0" MaxHeight="320"
+                                 VerticalScrollBarVisibility="Auto" BorderThickness="0" Background="{StaticResource InsetBrush}" Padding="8"
+                                 Visibility="{Binding NearbyText, Converter={StaticResource NullToVis}}" />
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,8,0,0"
+                                   Text="Bilgiler Windows'un 'netsh wlan' çıktısından, Windows'un kendi dilindeki etiketlerle gelir. Windows 11'de çevredeki ağları görmek için Konum hizmetinin açık olması gerekir." />
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <c:ExpanderCard Title="Bluetooth"
+                                HeroText="Bluetooth donanımınız ile eşleşmiş ve bağlı cihazlarınız."
+                                Subtitle="{Binding BluetoothSubtitle}"
+                                Image="pack://application:,,,/Assets/Images/bluetooth.png">
+                    <c:ExpanderCard.Header>
+                        <ui:Button Content="Yenile" Icon="{ui:SymbolIcon ArrowSync24}" Command="{Binding RefreshBluetoothCommand}" />
+                    </c:ExpanderCard.Header>
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding BluetoothInfo}" ItemTemplate="{StaticResource PairTemplate}" />
+                        <TextBlock Text="Cihazlar" FontWeight="SemiBold" Margin="0,8,0,6" />
+                        <ItemsControl ItemsSource="{Binding BluetoothDevices}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <c:ExpanderCard Style="{StaticResource ItemCard}"
+                                                    Title="{Binding Name}"
+                                                    Subtitle="{Binding Summary}"
+                                                    Image="pack://application:,,,/Assets/Images/bluetooth.png">
+                                        <c:ExpanderCard.Header>
+                                            <Border Style="{StaticResource StateBadge}">
+                                                <TextBlock Text="{Binding BadgeText}" Style="{StaticResource StateBadgeText}" />
+                                            </Border>
+                                        </c:ExpanderCard.Header>
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Mono}">
+                                                <Run Text="Adres: " Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                                <Run Text="{Binding Address, Mode=OneWay}" />
+                                            </TextBlock>
+                                            <ui:Button Content="Eşleşmeyi Kaldır" Appearance="Danger" Margin="0,8,0,0"
+                                                       IsEnabled="{Binding CanRemove}"
+                                                       Command="{Binding DataContext.RemoveBluetoothCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                       CommandParameter="{Binding}" />
+                                        </StackPanel>
+                                    </c:ExpanderCard>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <WrapPanel Margin="0,6,0,0">
+                            <ui:Button Content="Bluetooth Ayarlarını Aç" Margin="0,0,8,0" Command="{Binding OpenBluetoothSettingsCommand}" />
+                            <ui:Button Content="Bluetooth ile Dosya Gönder / Al" Command="{Binding OpenBluetoothFileTransferCommand}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <!-- ============================ GÜVENLİK ============================ -->
+                <TextBlock Text="GÜVENLİK" Style="{StaticResource SectionLabel}" />
+
+                <c:ExpanderCard Title="Bu Bilgisayarın Açık Portları"
+                                Subtitle="{Binding PcSecuritySubtitle}"
+                                HeroText="Bu bilgisayarda bağlantı bekleyen programlar risk düzeyine göre sıralanır. Her portun ne olduğu, neden riskli olduğu ve nasıl kapatılacağı yazılıdır; istediğinizi tek tıkla güvenlik duvarında engelleyebilirsiniz."
+                                Image="pack://application:,,,/Assets/Images/guvenlik_duvari.png"
+                                IsExpanded="{Binding IsPcSecurityExpanded, Mode=TwoWay}">
+                    <c:ExpanderCard.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" Margin="0,0,10,0"
+                                             Visibility="{Binding IsPcSecurityBusy, Converter={StaticResource BoolToVis}}" />
+                            <ui:Button Content="Güvenlik Taraması Yap" Appearance="Primary" Icon="{ui:SymbolIcon ShieldCheckmark24}"
+                                       Command="{Binding ScanPcSecurityCommand}" />
+                        </StackPanel>
+                    </c:ExpanderCard.Header>
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding FirewallInfo}" ItemTemplate="{StaticResource PairTemplate}" />
+                        <ItemsControl ItemsSource="{Binding PcFindings}" Margin="0,8,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <c:ExpanderCard Style="{StaticResource ItemCard}"
+                                                    Title="{Binding Title}"
+                                                    Subtitle="{Binding Subtitle}"
+                                                    Image="{Binding Image, Converter={StaticResource ImageKey}}">
+                                        <c:ExpanderCard.Header>
+                                            <Border Style="{StaticResource StateBadge}">
+                                                <TextBlock Text="{Binding BadgeText}" Style="{StaticResource StateBadgeText}" />
+                                            </Border>
+                                        </c:ExpanderCard.Header>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Explanation}" TextWrapping="Wrap" />
+                                            <TextBlock Text="Engelleme adımları" FontWeight="SemiBold" Margin="0,10,0,2" Foreground="{StaticResource SuccessBrush}"
+                                                       Visibility="{Binding Steps, Converter={StaticResource NullToVis}}" />
+                                            <TextBlock Text="{Binding Steps}" Style="{StaticResource Muted}"
+                                                       Visibility="{Binding Steps, Converter={StaticResource NullToVis}}" />
+                                            <ui:Button Content="{Binding BlockText}" Appearance="Danger" Margin="0,10,0,0"
+                                                       Visibility="{Binding CanBlock, Converter={StaticResource BoolToVis}}"
+                                                       Command="{Binding DataContext.ToggleBlockCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                       CommandParameter="{Binding}" />
+                                        </StackPanel>
+                                    </c:ExpanderCard>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ui:Button Content="Gelişmiş Güvenlik Duvarını Aç" Margin="0,6,0,0" Command="{Binding OpenFirewallSettingsCommand}" />
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <c:ExpanderCard Title="İnternete Açık Portlar (Modem)"
+                                Subtitle="{Binding ExposureSubtitle}"
+                                HeroText="Dışarıdan gelen bir saldırı önce modeminize ulaşır. Burada modemde internete açılmış port yönlendirmeleri ve modemin kendi açık servisleri listelenir; her biri için ne yapmanız gerektiği yazılıdır."
+                                Image="pack://application:,,,/Assets/Images/modem.png"
+                                IsExpanded="{Binding IsExposureExpanded, Mode=TwoWay}">
+                    <c:ExpanderCard.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" Margin="0,0,10,0"
+                                             Visibility="{Binding IsExposureBusy, Converter={StaticResource BoolToVis}}" />
+                            <ui:Button Content="Modemi Tara" Appearance="Primary" Icon="{ui:SymbolIcon Search24}"
+                                       Command="{Binding ScanExposureCommand}" />
+                        </StackPanel>
+                    </c:ExpanderCard.Header>
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding ExposureInfo}" ItemTemplate="{StaticResource PairTemplate}" />
+
+                        <TextBlock Text="İnternetten erişilebilen portlar (port yönlendirmeleri)" FontWeight="SemiBold" Margin="0,10,0,6" />
+                        <ItemsControl ItemsSource="{Binding Mappings}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <c:ExpanderCard Style="{StaticResource ItemCard}"
+                                                    Title="{Binding Title}"
+                                                    Subtitle="{Binding Subtitle}"
+                                                    Image="pack://application:,,,/Assets/Images/port.png">
+                                        <c:ExpanderCard.Header>
+                                            <Border Style="{StaticResource StateBadge}">
+                                                <TextBlock Text="{Binding BadgeText}" Style="{StaticResource StateBadgeText}" />
+                                            </Border>
+                                        </c:ExpanderCard.Header>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Explanation}" TextWrapping="Wrap" />
+                                            <TextBlock Text="Engelleme adımları" FontWeight="SemiBold" Margin="0,10,0,2" Foreground="{StaticResource SuccessBrush}" />
+                                            <TextBlock Text="{Binding Steps}" Style="{StaticResource Muted}" />
+                                            <ui:Button Content="Bu Yönlendirmeyi Modemden Kaldır" Appearance="Danger" Margin="0,10,0,0"
+                                                       Command="{Binding DataContext.RemoveMappingCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                       CommandParameter="{Binding}" />
+                                        </StackPanel>
+                                    </c:ExpanderCard>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="Modemin kendi açık servisleri (yerel ağdan tarandı)" FontWeight="SemiBold" Margin="0,10,0,6" />
+                        <ItemsControl ItemsSource="{Binding GatewayFindings}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <c:ExpanderCard Style="{StaticResource ItemCard}"
+                                                    Title="{Binding Title}"
+                                                    Subtitle="{Binding Subtitle}"
+                                                    Image="pack://application:,,,/Assets/Images/modem.png">
+                                        <c:ExpanderCard.Header>
+                                            <Border Style="{StaticResource StateBadge}">
+                                                <TextBlock Text="{Binding BadgeText}" Style="{StaticResource StateBadgeText}" />
+                                            </Border>
+                                        </c:ExpanderCard.Header>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Steps}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Explanation}" Style="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0" />
+                                        </StackPanel>
+                                    </c:ExpanderCard>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <WrapPanel Margin="0,8,0,0">
+                            <ui:Button Content="Modem Arayüzünü Aç" Margin="0,0,8,6" Icon="{ui:SymbolIcon Open24}"
+                                       Command="{Binding OpenModemPageCommand}" />
+                            <ui:Button Content="Dışarıdan Port Taraması (ShieldsUP sayfasını aç)" Margin="0,0,8,6"
+                                       Command="{Binding OpenExternalScanCommand}" />
+                        </WrapPanel>
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,4,0,0"
+                                   Text="Sınırlar: Bu ekran modeme parola göndermez. UPnP ile açılmış yönlendirmeler parolasız okunur ve kaldırılabilir; modem arayüzünden ELLE girilmiş yönlendirmeler ve DMZ ayarı çoğu modemde yalnızca kendi arayüzünde görünür. Hangi portların internetten gerçekten erişilebildiğini kesin olarak yalnızca dışarıdan yapılan bir tarama gösterir; yukarıdaki düğme bunun için bağımsız bir test sitesini açar." />
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <c:ExpanderCard Title="VPN ve Güvenlik Duvarı Cihazı (Berqnet)"
+                                Subtitle="{Binding VpnSubtitle}"
+                                HeroText="VPN bağlantınızın etkin olup olmadığı, internet trafiğinizin VPN'den mi kendi hattınızdan mı çıktığı, kurulu VPN istemcileri ve ağ geçidinizdeki güvenlik duvarı cihazı burada görünür."
+                                Image="pack://application:,,,/Assets/Images/vpn.png"
+                                IsExpanded="{Binding IsVpnExpanded, Mode=TwoWay}">
+                    <c:ExpanderCard.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" Margin="0,0,10,0"
+                                             Visibility="{Binding IsVpnBusy, Converter={StaticResource BoolToVis}}" />
+                            <ui:Button Content="VPN Durumunu Oku" Appearance="Primary" Icon="{ui:SymbolIcon ArrowSync24}"
+                                       Command="{Binding RefreshVpnCommand}" />
+                        </StackPanel>
+                    </c:ExpanderCard.Header>
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding VpnInfo}" ItemTemplate="{StaticResource PairTemplate}" />
+                        <ItemsControl ItemsSource="{Binding VpnProfiles}" Margin="0,8,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <c:ExpanderCard Style="{StaticResource ItemCard}"
+                                                    Title="{Binding Name}"
+                                                    Subtitle="{Binding Subtitle}"
+                                                    Image="pack://application:,,,/Assets/Images/vpn.png">
+                                        <c:ExpanderCard.Header>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Style="{StaticResource StateBadge}" Margin="0,0,8,0">
+                                                    <TextBlock Text="{Binding BadgeText}" Style="{StaticResource StateBadgeText}" />
+                                                </Border>
+                                                <ui:Button Content="{Binding ToggleText}"
+                                                           Command="{Binding DataContext.ToggleVpnCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                           CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                        </c:ExpanderCard.Header>
+                                        <TextBlock Style="{StaticResource Muted}"
+                                                   Text="Bağlan düğmesi Windows'ta kayıtlı kullanıcı adı ve parolayla bağlanır. Parola kayıtlı değilse bağlantı reddedilir; o durumda Windows VPN ayarlarından bağlanın." />
+                                    </c:ExpanderCard>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ui:Button Content="Windows VPN Ayarlarını Aç" Margin="0,6,0,0" Command="{Binding OpenVpnSettingsCommand}" />
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,8,0,0"
+                                   Text="Berqnet SSL VPN gibi kendi istemcisiyle çalışan VPN'ler burada durum olarak görünür (bağdaştırıcı, tünel türü, dış IP); bağlanıp kesme işlemi o istemcinin kendi penceresinden yapılır. Şirket ağına dışarıdan erişim için modemde port açmak yerine VPN kullanmak en güvenli yoldur." />
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <!-- ============================ AĞ ARAÇLARI ============================ -->
+                <TextBlock Text="AĞ ARAÇLARI" Style="{StaticResource SectionLabel}" />
+
+                <c:ExpanderCard Title="Ağdaki Cihazlar"
+                                HeroText="Modeminize bağlı tüm cihazları bulur ve her birinin NE olduğunu söyler: bilgisayar adı, cihaz türü (bilgisayar, yazıcı, kamera, TV, telefon, NAS...), marka/model ve açık servisleri. Windows bilgisayarlarda kurulum tarihi, kayıtlı sahibi ve oturum açan kullanıcı da okunabilir. Tanımadığınız bir cihaz varsa Wi-Fi parolanızı değiştirin."
+                                Subtitle="{Binding DevicesSubtitle}"
+                                Image="pack://application:,,,/Assets/Images/cihazlar.png"
+                                IsExpanded="{Binding IsDevicesExpanded, Mode=TwoWay}">
+                    <c:ExpanderCard.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" Margin="0,0,10,0"
+                                             Visibility="{Binding IsScanningLan, Converter={StaticResource BoolToVis}}" />
+                            <ui:Button Content="İptal" Margin="0,0,8,0" Command="{Binding CancelLanScanCommand}"
+                                       Visibility="{Binding IsScanningLan, Converter={StaticResource BoolToVis}}" />
+                            <ui:Button Content="Ağı Tara ve Tanımla" Appearance="Primary" Icon="{ui:SymbolIcon Search24}"
+                                       Command="{Binding ScanLanCommand}" />
+                        </StackPanel>
+                    </c:ExpanderCard.Header>
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Devices}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <c:ExpanderCard Style="{StaticResource ItemCard}"
+                                                    Title="{Binding Title}"
+                                                    Subtitle="{Binding Subtitle}"
+                                                    Image="{Binding Image, Converter={StaticResource ImageKey}}">
+                                        <c:ExpanderCard.Header>
+                                            <Border Style="{StaticResource StateBadge}">
+                                                <TextBlock Text="{Binding BadgeText}" Style="{StaticResource StateBadgeText}" />
+                                            </Border>
+                                        </c:ExpanderCard.Header>
+                                        <StackPanel>
+                                            <ItemsControl ItemsSource="{Binding Details}" ItemTemplate="{StaticResource PairTemplate}" />
+                                            <WrapPanel Margin="0,8,0,0">
+                                                <ui:Button Content="Bilgisayar Ayrıntılarını Oku (kim, ne zaman kurmuş)" Appearance="Primary" Margin="0,0,8,6"
+                                                           Icon="{ui:SymbolIcon Desktop24}"
+                                                           Visibility="{Binding IsWindows, Converter={StaticResource BoolToVis}}"
+                                                           Command="{Binding DataContext.ReadComputerDetailsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                           CommandParameter="{Binding}" />
+                                                <ui:Button Content="Web Arayüzünü Aç" Margin="0,0,8,6" Icon="{ui:SymbolIcon Globe24}"
+                                                           Visibility="{Binding HasWeb, Converter={StaticResource BoolToVis}}"
+                                                           Command="{Binding DataContext.OpenDeviceWebCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                           CommandParameter="{Binding}" />
+                                                <ui:Button Content="Paylaşılan Klasörleri Aç" Margin="0,0,8,6" Icon="{ui:SymbolIcon Folder24}"
+                                                           Visibility="{Binding HasShares, Converter={StaticResource BoolToVis}}"
+                                                           Command="{Binding DataContext.OpenDeviceSharesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                           CommandParameter="{Binding}" />
+                                                <ui:Button Content="Bilgileri Kopyala" Margin="0,0,8,6" Icon="{ui:SymbolIcon Copy24}"
+                                                           Command="{Binding DataContext.CopyDeviceInfoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                           CommandParameter="{Binding}" />
+                                            </WrapPanel>
+                                            <TextBox Style="{StaticResource Terminal}" Height="190" Text="{Binding RemoteDetails, Mode=OneWay}" Margin="0,4,0,0"
+                                                     Visibility="{Binding RemoteDetails, Converter={StaticResource NullToVis}}" />
+                                        </StackPanel>
+                                    </c:ExpanderCard>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,8,0,0"
+                                   Text="Tür bilgisi tahmindir: cihazın açık servislerine, ağ adına ve kendini tanıtma biçimine bakılır. Telefonlar ve tabletler gizlilik gereği kendini tanıtmaz, rastgele MAC adresi kullanır; onları ancak modem arayüzündeki cihaz adından ya da Wi-Fi'dan çıkarıp tekrar tarayarak ayırt edebilirsiniz. Başka bir bilgisayarın kurulum tarihi ve sahibi yalnızca sizin kullanıcınız o bilgisayarda da yöneticiyse uzaktan okunabilir." />
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <c:ExpanderCard Title="DNS Sunucuları"
+                                HeroText="Site adreslerini çözen sunucuyu değiştirin; hangisinin daha hızlı yanıt verdiğini ölçün."
+                                Subtitle="{Binding CurrentDnsText}"
+                                Image="pack://application:,,,/Assets/Images/dns.png">
+                    <c:ExpanderCard.Header>
+                        <ui:Button Content="Hızlarını Ölç" Appearance="Primary" Command="{Binding MeasureDnsCommand}" />
+                    </c:ExpanderCard.Header>
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding DnsPresets}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource InsetBrush}" CornerRadius="6" Padding="10,7" Margin="0,0,0,5">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="150" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="250" />
+                                                <ColumnDefinition Width="110" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Description}" Style="{StaticResource Muted}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Servers}" Style="{StaticResource Mono}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="3" Text="{Binding LatencyText}" Foreground="{StaticResource SuccessBrush}" VerticalAlignment="Center" />
+                                            <ui:Button Grid.Column="4" Content="Uygula"
+                                                       Command="{Binding DataContext.ApplyDnsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                       CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <WrapPanel Margin="0,6,0,0">
+                            <ui:Button Content="Otomatiğe Dön (modemden al)" Margin="0,0,8,0" Icon="{ui:SymbolIcon ArrowUndo24}"
+                                       Command="{Binding ResetDnsCommand}" />
+                            <ui:Button Content="DNS Önbelleğini Temizle" Command="{Binding FlushDnsCommand}" />
+                        </WrapPanel>
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,8,0,0"
+                                   Text="DNS değişikliği yalnızca internete çıkan bağlantının IPv4 ayarına uygulanır ve 'Otomatiğe Dön' ile geri alınır. Yanıt süresi düşük olan sunucu, site adreslerini daha hızlı çözer; indirme hızını değiştirmez." />
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <c:ExpanderCard Title="Bağlantı Testleri"
+                                Subtitle="Ping, yol izleme, DNS sorgusu ve IP yapılandırması"
+                                Image="pack://application:,,,/Assets/Images/terminal.png">
+                    <StackPanel>
+                        <ui:TextBox Text="{Binding HostText, UpdateSourceTrigger=PropertyChanged}"
+                                    PlaceholderText="Alan adı ya da IP adresi (ör. google.com)" Margin="0,0,0,8" />
+                        <WrapPanel>
+                            <ui:Button Content="Ping At" Appearance="Primary" Margin="0,0,8,6" Command="{Binding PingHostCommand}" />
+                            <ui:Button Content="Yolu İzle (tracert)" Margin="0,0,8,6" Command="{Binding TraceHostCommand}" />
+                            <ui:Button Content="DNS Sorgula" Margin="0,0,8,6" Command="{Binding LookupHostCommand}" />
+                            <ui:Button Content="IP Yapılandırmasını Göster" Margin="0,0,8,6" Command="{Binding IpConfigCommand}" />
+                            <ui:Button Content="IP Adresini Yenile" Margin="0,0,8,6" Command="{Binding RenewIpCommand}" />
+                        </WrapPanel>
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12"
+                                   Text="Sonuçlar alttaki terminalde canlı görünür. Ağ yığınını sıfırlama (winsock, TCP/IP) Onarım sekmesindedir." />
+                    </StackPanel>
+                </c:ExpanderCard>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Terminal -->
+        <c:ExpanderCard Grid.Row="2"
+                        Margin="0,10,0,0"
+                        Title="Ağ Terminali"
+                        Subtitle="{Binding ToolTitle}"
+                        Image="pack://application:,,,/Assets/Images/terminal.png"
+                        ImageSize="34"
+                        ShowHero="False"
+                        IsExpanded="{Binding IsTerminalOpen, Mode=TwoWay}">
+            <c:ExpanderCard.Header>
+                <StackPanel Orientation="Horizontal">
+                    <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" Margin="0,0,10,0"
+                                     Visibility="{Binding IsToolRunning, Converter={StaticResource BoolToVis}}" />
+                    <ui:Button Content="İptal Et" Appearance="Danger" Margin="0,0,6,0"
+                               IsEnabled="{Binding IsToolRunning}"
+                               Command="{Binding CancelToolCommand}" />
+                    <ui:Button Content="Temizle" Command="{Binding ClearConsoleCommand}" />
+                </StackPanel>
+            </c:ExpanderCard.Header>
+            <TextBox Style="{StaticResource Terminal}" Text="{Binding Console.Text, Mode=OneWay}" />
+        </c:ExpanderCard>
+
+        <TextBlock Grid.Row="3" Text="{Binding Status}" Style="{StaticResource StatusText}" />
+    </Grid>
+</UserControl>

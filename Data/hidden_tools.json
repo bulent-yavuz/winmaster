@@ -1,0 +1,452 @@
+{
+  "version": 2,
+  "categories": [
+    {
+      "name": "Gizli Klasörler",
+      "image": "gezgin",
+      "description": "Kabuk komutlarıyla açılan özel klasörler"
+    },
+    {
+      "name": "Tanılama & İzleme",
+      "image": "saglik",
+      "description": "Donanım ve sistem durumunu gösteren araçlar"
+    },
+    {
+      "name": "Raporlar",
+      "image": "rapor",
+      "description": "Pil, enerji ve ağ için HTML raporları"
+    },
+    {
+      "name": "Sistem Yönetimi",
+      "image": "servis",
+      "description": "Yönetim konsolları ve klasik ayar pencereleri"
+    },
+    {
+      "name": "Bakım & Onarım",
+      "image": "onarim",
+      "description": "Temizlik, kurtarma ve geri yükleme araçları"
+    }
+  ],
+  "tools": [
+    {
+      "id": "godmode",
+      "name": "God Mode (Tüm Görevler)",
+      "category": "Gizli Klasörler",
+      "display": "shell:::{ED7BA470-8E54-465E-825C-99712043E01C}",
+      "command": "explorer.exe",
+      "arguments": "shell:::{ED7BA470-8E54-465E-825C-99712043E01C}",
+      "description": "Denetim Masası'ndaki 200'den fazla ayarı kategorilere ayrılmış tek bir listede gösteren gizli 'Tüm Görevler' klasörü.",
+      "image": "anahtar"
+    },
+    {
+      "id": "appsfolder",
+      "name": "Uygulamalar Klasörü",
+      "category": "Gizli Klasörler",
+      "display": "shell:AppsFolder",
+      "command": "explorer.exe",
+      "arguments": "shell:AppsFolder",
+      "description": "Store uygulamaları dahil kurulu tüm uygulamaları tek klasörde listeler. Buradan herhangi bir uygulamayı masaüstüne sürükleyip kısayol oluşturabilirsiniz.",
+      "image": "uygulama"
+    },
+    {
+      "id": "startup_user",
+      "name": "Başlangıç Klasörü (Kullanıcı)",
+      "category": "Gizli Klasörler",
+      "display": "shell:startup",
+      "command": "explorer.exe",
+      "arguments": "shell:startup",
+      "description": "Yalnızca sizin oturumunuzda Windows açılırken çalışacak kısayolların bulunduğu klasör. Buraya koyduğunuz her kısayol oturum açılışında çalışır.",
+      "image": "baslangic"
+    },
+    {
+      "id": "startup_common",
+      "name": "Başlangıç Klasörü (Tüm Kullanıcılar)",
+      "category": "Gizli Klasörler",
+      "display": "shell:common startup",
+      "command": "explorer.exe",
+      "arguments": "shell:common startup",
+      "description": "Bilgisayardaki tüm kullanıcılar için açılışta çalışacak kısayolların bulunduğu ortak klasör.",
+      "image": "baslangic"
+    },
+    {
+      "id": "sendto",
+      "name": "Gönder Menüsü Klasörü",
+      "category": "Gizli Klasörler",
+      "display": "shell:SendTo",
+      "command": "explorer.exe",
+      "arguments": "shell:SendTo",
+      "description": "Sağ tık > Gönder menüsünde çıkan hedeflerin klasörü. Buraya klasör veya program kısayolu ekleyerek menüyü özelleştirebilirsiniz.",
+      "image": "gezgin"
+    },
+    {
+      "id": "recent",
+      "name": "Son Kullanılan Öğeler",
+      "category": "Gizli Klasörler",
+      "display": "shell:Recent",
+      "command": "explorer.exe",
+      "arguments": "shell:Recent",
+      "description": "Son açtığınız dosya ve klasörlerin kısayollarını tarih sırasıyla gösterir.",
+      "image": "gorev"
+    },
+    {
+      "id": "printers",
+      "name": "Aygıtlar ve Yazıcılar (Klasik)",
+      "category": "Gizli Klasörler",
+      "display": "shell:::{A8A91A66-3A7D-4424-8D24-04E180695C7A}",
+      "command": "explorer.exe",
+      "arguments": "shell:::{A8A91A66-3A7D-4424-8D24-04E180695C7A}",
+      "description": "Windows 11'de Ayarlar'a yönlendirilen klasik Aygıtlar ve Yazıcılar penceresini doğrudan açar.",
+      "image": "bilgisayar"
+    },
+    {
+      "id": "tray_icons",
+      "name": "Bildirim Alanı Simgeleri (Klasik)",
+      "category": "Gizli Klasörler",
+      "display": "shell:::{05d7b0f4-2121-4eff-bf6b-ed3f69b894d9}",
+      "command": "explorer.exe",
+      "arguments": "shell:::{05d7b0f4-2121-4eff-bf6b-ed3f69b894d9}",
+      "description": "Görev çubuğu saatinin yanındaki simgelerin hangilerinin görüneceğini klasik pencereden yönetmenizi sağlar.",
+      "image": "gorev_cubugu"
+    },
+    {
+      "id": "netconnections",
+      "name": "Ağ Bağlantıları",
+      "category": "Gizli Klasörler",
+      "display": "ncpa.cpl",
+      "command": "ncpa.cpl",
+      "arguments": "",
+      "description": "Ethernet, Wi-Fi ve VPN bağdaştırıcılarını klasik pencerede gösterir; IP/DNS ayarlarına en hızlı ulaşım yoludur.",
+      "image": "ag"
+    },
+    {
+      "id": "reliability",
+      "name": "Güvenilirlik İzleyicisi",
+      "category": "Tanılama & İzleme",
+      "display": "perfmon /rel",
+      "command": "perfmon.exe",
+      "arguments": "/rel",
+      "description": "Sistemin kararlılığını 1-10 arası puanla gün gün gösteren zaman çizelgesi. Hangi gün hangi program çöktü, hangi güncelleme kuruldu tek ekranda görülür.",
+      "image": "saglik"
+    },
+    {
+      "id": "resmon",
+      "name": "Kaynak İzleyicisi",
+      "category": "Tanılama & İzleme",
+      "display": "resmon",
+      "command": "resmon.exe",
+      "arguments": "",
+      "description": "Hangi işlemin diski, ağı, belleği ve işlemciyi ne kadar kullandığını Görev Yöneticisi'nden çok daha ayrıntılı gösterir.",
+      "image": "islemci"
+    },
+    {
+      "id": "perfmon",
+      "name": "Performans İzleyicisi",
+      "category": "Tanılama & İzleme",
+      "display": "perfmon",
+      "command": "perfmon.exe",
+      "arguments": "",
+      "description": "Yüzlerce sistem sayacını canlı grafik olarak izlemenizi ve kayıt altına almanızı sağlar.",
+      "image": "islemci"
+    },
+    {
+      "id": "dxdiag",
+      "name": "DirectX Tanı Aracı",
+      "category": "Tanılama & İzleme",
+      "display": "dxdiag",
+      "command": "dxdiag.exe",
+      "arguments": "",
+      "description": "Ekran kartı, ses aygıtı, sürücü sürümleri ve DirectX özelliklerini listeler; oyun sorunlarında ilk bakılacak araçtır.",
+      "image": "ekran_karti"
+    },
+    {
+      "id": "msinfo32",
+      "name": "Sistem Bilgisi",
+      "category": "Tanılama & İzleme",
+      "display": "msinfo32",
+      "command": "msinfo32.exe",
+      "arguments": "",
+      "description": "Donanım, sürücü, BIOS ve yazılım ortamının tam dökümünü verir; rapor olarak dışa aktarılabilir.",
+      "image": "bilgisayar"
+    },
+    {
+      "id": "eventvwr",
+      "name": "Olay Görüntüleyicisi",
+      "category": "Tanılama & İzleme",
+      "display": "eventvwr.msc",
+      "command": "eventvwr.msc",
+      "arguments": "",
+      "description": "Windows'un tuttuğu tüm hata, uyarı ve bilgi kayıtlarını gösterir.",
+      "image": "rapor"
+    },
+    {
+      "id": "mdsched",
+      "name": "Windows Bellek Tanılama",
+      "category": "Tanılama & İzleme",
+      "display": "mdsched",
+      "command": "mdsched.exe",
+      "arguments": "",
+      "description": "Bir sonraki açılışta RAM'i hatalara karşı test eder. Rastgele mavi ekran ve çökmelerde bellek arızasını ayırt etmek için kullanılır.",
+      "image": "bellek"
+    },
+    {
+      "id": "winver",
+      "name": "Windows Sürüm Bilgisi",
+      "category": "Tanılama & İzleme",
+      "display": "winver",
+      "command": "winver.exe",
+      "arguments": "",
+      "description": "Windows sürümünü ve tam yapı (build) numarasını gösterir.",
+      "image": "bilgisayar"
+    },
+    {
+      "id": "batteryreport",
+      "name": "Pil Raporu",
+      "category": "Raporlar",
+      "display": "powercfg /batteryreport",
+      "command": "cmd.exe",
+      "arguments": "/c powercfg /batteryreport /output \"%TEMP%\\pil-raporu.html\" && start \"\" \"%TEMP%\\pil-raporu.html\"",
+      "description": "Pilin tasarım kapasitesini, güncel tam şarj kapasitesini, şarj döngülerini ve kullanım geçmişini HTML rapor olarak üretip tarayıcıda açar. Pil sağlığını ölçmenin en güvenilir yoludur.",
+      "image": "pil"
+    },
+    {
+      "id": "energyreport",
+      "name": "Enerji Verimliliği Raporu",
+      "category": "Raporlar",
+      "display": "powercfg /energy",
+      "command": "cmd.exe",
+      "arguments": "/c powercfg /energy /duration 30 /output \"%TEMP%\\enerji-raporu.html\" & start \"\" \"%TEMP%\\enerji-raporu.html\"",
+      "description": "Sistemi 30 saniye izleyip uyku modunu engelleyen aygıtları, güç ayarı hatalarını ve pil tüketen süreçleri raporlar. Rapor hazır olunca tarayıcıda açılır.",
+      "image": "pil"
+    },
+    {
+      "id": "sleepstudy",
+      "name": "Uyku Çalışması Raporu",
+      "category": "Raporlar",
+      "display": "powercfg /sleepstudy",
+      "command": "cmd.exe",
+      "arguments": "/c powercfg /sleepstudy /output \"%TEMP%\\uyku-raporu.html\" && start \"\" \"%TEMP%\\uyku-raporu.html\"",
+      "description": "Modern Bekleme destekleyen dizüstülerde uyku sırasında pili hangi bileşenin tükettiğini gösterir.",
+      "image": "pil"
+    },
+    {
+      "id": "wlanreport",
+      "name": "Kablosuz Ağ Raporu",
+      "category": "Raporlar",
+      "display": "netsh wlan show wlanreport",
+      "command": "cmd.exe",
+      "arguments": "/c netsh wlan show wlanreport && start \"\" \"%ProgramData%\\Microsoft\\Windows\\WlanReport\\wlan-report-latest.html\"",
+      "description": "Son üç günün Wi-Fi bağlantı kopmalarını, hata nedenlerini ve oturum sürelerini grafikli rapor olarak üretir.",
+      "image": "ag"
+    },
+    {
+      "id": "optionalfeatures",
+      "name": "Windows Özelliklerini Aç/Kapat",
+      "category": "Sistem Yönetimi",
+      "display": "optionalfeatures",
+      "command": "optionalfeatures.exe",
+      "arguments": "",
+      "description": "Hyper-V, WSL, .NET Framework 3.5, Windows Sandbox gibi isteğe bağlı bileşenleri açıp kapatabileceğiniz pencere.",
+      "image": "uygulama"
+    },
+    {
+      "id": "gpedit",
+      "name": "Yerel Grup İlkesi Düzenleyicisi",
+      "category": "Sistem Yönetimi",
+      "display": "gpedit.msc",
+      "command": "gpedit.msc",
+      "arguments": "",
+      "description": "Yüzlerce sistem ilkesini kayıt defterine dokunmadan yönetmenizi sağlar. Yalnızca Pro, Enterprise ve Education sürümlerinde bulunur.",
+      "image": "anahtar"
+    },
+    {
+      "id": "secpol",
+      "name": "Yerel Güvenlik İlkesi",
+      "category": "Sistem Yönetimi",
+      "display": "secpol.msc",
+      "command": "secpol.msc",
+      "arguments": "",
+      "description": "Parola kuralları, hesap kilitleme ve kullanıcı hakları atamalarını yönetir (Pro ve üzeri).",
+      "image": "gizlilik"
+    },
+    {
+      "id": "services",
+      "name": "Hizmetler",
+      "category": "Sistem Yönetimi",
+      "display": "services.msc",
+      "command": "services.msc",
+      "arguments": "",
+      "description": "Tüm Windows hizmetlerinin durumunu ve başlangıç türünü gösterir.",
+      "image": "servis"
+    },
+    {
+      "id": "taskschd",
+      "name": "Görev Zamanlayıcı",
+      "category": "Sistem Yönetimi",
+      "display": "taskschd.msc",
+      "command": "taskschd.msc",
+      "arguments": "",
+      "description": "Zamanlanmış görevleri görüntüleyip düzenlemenizi sağlar.",
+      "image": "gorev"
+    },
+    {
+      "id": "devmgmt",
+      "name": "Aygıt Yöneticisi",
+      "category": "Sistem Yönetimi",
+      "display": "devmgmt.msc",
+      "command": "devmgmt.msc",
+      "arguments": "",
+      "description": "Donanımları ve sürücülerini listeler; sürücü güncelleme, geri alma ve aygıt devre dışı bırakma buradan yapılır.",
+      "image": "islemci"
+    },
+    {
+      "id": "diskmgmt",
+      "name": "Disk Yönetimi",
+      "category": "Sistem Yönetimi",
+      "display": "diskmgmt.msc",
+      "command": "diskmgmt.msc",
+      "arguments": "",
+      "description": "Disk bölümlerini oluşturma, küçültme, genişletme ve sürücü harfi atama aracı.",
+      "image": "disk"
+    },
+    {
+      "id": "compmgmt",
+      "name": "Bilgisayar Yönetimi",
+      "category": "Sistem Yönetimi",
+      "display": "compmgmt.msc",
+      "command": "compmgmt.msc",
+      "arguments": "",
+      "description": "Olay Görüntüleyicisi, Disk Yönetimi, Hizmetler ve Aygıt Yöneticisi'ni tek konsolda toplar.",
+      "image": "bilgisayar"
+    },
+    {
+      "id": "lusrmgr",
+      "name": "Yerel Kullanıcılar ve Gruplar",
+      "category": "Sistem Yönetimi",
+      "display": "lusrmgr.msc",
+      "command": "lusrmgr.msc",
+      "arguments": "",
+      "description": "Yerel kullanıcı hesaplarını ve grup üyeliklerini ayrıntılı yönetir (Pro ve üzeri).",
+      "image": "kullanici"
+    },
+    {
+      "id": "netplwiz",
+      "name": "Gelişmiş Kullanıcı Hesapları",
+      "category": "Sistem Yönetimi",
+      "display": "netplwiz",
+      "command": "netplwiz.exe",
+      "arguments": "",
+      "description": "Kullanıcı hesaplarını ve otomatik oturum açma davranışını yönetebileceğiniz klasik pencere.",
+      "image": "kullanici"
+    },
+    {
+      "id": "sysadvanced",
+      "name": "Gelişmiş Sistem Özellikleri",
+      "category": "Sistem Yönetimi",
+      "display": "SystemPropertiesAdvanced",
+      "command": "SystemPropertiesAdvanced.exe",
+      "arguments": "",
+      "description": "Sanal bellek, görsel efektler, ortam değişkenleri ve başlangıç/kurtarma ayarlarına doğrudan ulaşım.",
+      "image": "bilgisayar"
+    },
+    {
+      "id": "msconfig",
+      "name": "Sistem Yapılandırması",
+      "category": "Sistem Yönetimi",
+      "display": "msconfig",
+      "command": "msconfig.exe",
+      "arguments": "",
+      "description": "Güvenli mod, temiz önyükleme ve önyükleme seçeneklerini ayarlamanızı sağlar.",
+      "image": "servis"
+    },
+    {
+      "id": "appwiz",
+      "name": "Programlar ve Özellikler",
+      "category": "Sistem Yönetimi",
+      "display": "appwiz.cpl",
+      "command": "appwiz.cpl",
+      "arguments": "",
+      "description": "Klasik program kaldırma penceresi; Ayarlar'da görünmeyen bazı eski programlar burada listelenir.",
+      "image": "uygulama"
+    },
+    {
+      "id": "firewall",
+      "name": "Gelişmiş Güvenlik Duvarı",
+      "category": "Sistem Yönetimi",
+      "display": "wf.msc",
+      "command": "wf.msc",
+      "arguments": "",
+      "description": "Gelen ve giden bağlantı kurallarını ayrıntılı olarak yönetir.",
+      "image": "gizlilik"
+    },
+    {
+      "id": "mrt",
+      "name": "Kötü Amaçlı Yazılımları Temizleme Aracı",
+      "category": "Bakım & Onarım",
+      "display": "mrt",
+      "command": "mrt.exe",
+      "arguments": "",
+      "description": "Microsoft'un her ay güncellenen yerleşik tarayıcısı; yaygın zararlı yazılımlara karşı hızlı veya tam tarama yapar.",
+      "image": "gizlilik"
+    },
+    {
+      "id": "cleanmgr_sageset",
+      "name": "Disk Temizleme - Gelişmiş Seçim",
+      "category": "Bakım & Onarım",
+      "display": "cleanmgr /sageset:1",
+      "command": "cleanmgr.exe",
+      "arguments": "/sageset:1",
+      "description": "Disk Temizleme'nin normalde göstermediği tüm kategorileri açar ve seçiminizi 1 numaralı profile kaydeder.",
+      "image": "temizlik"
+    },
+    {
+      "id": "cleanmgr_sagerun",
+      "name": "Disk Temizleme - Kayıtlı Profili Çalıştır",
+      "category": "Bakım & Onarım",
+      "display": "cleanmgr /sagerun:1",
+      "command": "cleanmgr.exe",
+      "arguments": "/sagerun:1",
+      "description": "'/sageset:1' ile kaydettiğiniz seçimi soru sormadan çalıştırır. Kısayolunu oluşturup tek tıkla temizlik yapabilirsiniz.",
+      "image": "temizlik"
+    },
+    {
+      "id": "rstrui",
+      "name": "Sistem Geri Yükleme",
+      "category": "Bakım & Onarım",
+      "display": "rstrui",
+      "command": "rstrui.exe",
+      "arguments": "",
+      "description": "Sistemi daha önce oluşturulmuş bir geri yükleme noktasına döndürme sihirbazı.",
+      "image": "yedek"
+    },
+    {
+      "id": "sysprotection",
+      "name": "Sistem Koruması Ayarları",
+      "category": "Bakım & Onarım",
+      "display": "SystemPropertiesProtection",
+      "command": "SystemPropertiesProtection.exe",
+      "arguments": "",
+      "description": "Sürücü bazında sistem korumasını açıp kapatma ve geri yükleme noktalarına ayrılan disk alanını ayarlama penceresi.",
+      "image": "yedek"
+    },
+    {
+      "id": "wsreset",
+      "name": "Microsoft Store Önbelleğini Sıfırla",
+      "category": "Bakım & Onarım",
+      "display": "wsreset",
+      "command": "wsreset.exe",
+      "arguments": "",
+      "description": "Store önbelleğini temizler; indirme takılması ve Store açılmama sorunlarında ilk denenecek adımdır.",
+      "image": "uygulama"
+    },
+    {
+      "id": "recoverydrive",
+      "name": "Kurtarma Sürücüsü Oluştur",
+      "category": "Bakım & Onarım",
+      "display": "RecoveryDrive",
+      "command": "RecoveryDrive.exe",
+      "arguments": "",
+      "description": "Windows açılmadığında kullanılabilecek USB kurtarma sürücüsü hazırlar.",
+      "image": "disk"
+    }
+  ]
+}

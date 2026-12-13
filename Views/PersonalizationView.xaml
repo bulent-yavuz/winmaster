@@ -1,0 +1,228 @@
+<UserControl x:Class="WinMasterPro.Views.PersonalizationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:WinMasterPro.Controls">
+    <UserControl.Resources>
+        <!-- Kayıt defteri ayarı: başlıkta ad ve anahtar, içinde açıklama -->
+        <DataTemplate x:Key="ToggleCard">
+            <c:ExpanderCard Style="{StaticResource ItemCard}"
+                            Title="{Binding Def.Name}"
+                            Image="{Binding Image, Converter={StaticResource ImageKey}}">
+                <c:ExpanderCard.Header>
+                    <ui:ToggleSwitch OnContent="Açık" OffContent="Kapalı" IsEnabled="{Binding IsSupported}" IsChecked="{Binding IsApplied, Mode=TwoWay}" />
+                </c:ExpanderCard.Header>
+                <StackPanel>
+                    <TextBlock Text="{Binding Def.Description}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding RestartText}" Style="{StaticResource Muted}" FontSize="12" Margin="0,4,0,0" />
+                </StackPanel>
+            </c:ExpanderCard>
+        </DataTemplate>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,14">
+            <c:AnimatedImage DockPanel.Dock="Left" Width="92" Height="92" Margin="0,0,8,0" Source="pack://application:,,,/Assets/Images/duvar_kagidi.png" />
+            <ui:Button DockPanel.Dock="Right" Content="Yenile" VerticalAlignment="Center" Icon="{ui:SymbolIcon ArrowSync24}" Command="{Binding RefreshCommand}" />
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Görünüm &amp; Kilit Ekranı" Style="{StaticResource PageTitle}" />
+                <TextBlock Style="{StaticResource PageSubtitle}"
+                           Text="Masaüstü arka planı, ekranın kapanma ve uyku süreleri, ekran koruyucu, otomatik kilit ve parola ekranı ayarlarının hepsi tek yerde." />
+            </StackPanel>
+        </DockPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+            <StackPanel>
+                <!-- ============================ GÖRÜNÜM ============================ -->
+                <TextBlock Text="GÖRÜNÜM" Style="{StaticResource SectionLabel}" Margin="2,0,0,8" />
+
+                <c:ExpanderCard Title="Masaüstü Arka Planı"
+                                Subtitle="{Binding WallpaperSubtitle}"
+                                HeroText="Masaüstünüzün resmini değiştirin, ekrana nasıl yerleşeceğini seçin ya da resim yerine düz bir renk kullanın. Değişiklik anında uygulanır."
+                                Image="pack://application:,,,/Assets/Images/duvar_kagidi.png">
+                    <c:ExpanderCard.Header>
+                        <ui:Button Content="Resim Seç" Appearance="Primary" Icon="{ui:SymbolIcon FolderOpen24}" Command="{Binding PickWallpaperCommand}" />
+                    </c:ExpanderCard.Header>
+                    <DockPanel>
+                        <Border DockPanel.Dock="Left" Background="{StaticResource InsetBrush}" CornerRadius="8" Padding="6" Margin="0,0,16,0" VerticalAlignment="Top">
+                            <Image Source="{Binding WallpaperPath, Converter={StaticResource Thumbnail}}" Width="200" MinHeight="60" Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Border>
+                        <StackPanel>
+                            <TextBlock Text="{Binding WallpaperPath}" Style="{StaticResource Mono}" Opacity="0.75" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" />
+                            <TextBlock Text="Yerleşim" FontWeight="SemiBold" Margin="0,0,0,4" />
+                            <WrapPanel>
+                                <ComboBox Width="340" Margin="0,0,8,6" ItemsSource="{Binding WallpaperStyles}" SelectedIndex="{Binding WallpaperStyleIndex, Mode=TwoWay}" />
+                                <ui:Button Content="Yerleşimi Uygula" Margin="0,0,8,6" Command="{Binding ApplyWallpaperStyleCommand}" />
+                                <ui:Button Content="Resmin Konumunu Aç" Margin="0,0,8,6" Command="{Binding OpenWallpaperLocationCommand}" />
+                            </WrapPanel>
+                            <TextBlock Text="Düz renk" FontWeight="SemiBold" Margin="0,8,0,4" />
+                            <WrapPanel>
+                                <ComboBox Width="200" Margin="0,0,8,6" ItemsSource="{Binding ColorNames}" SelectedIndex="{Binding ColorIndex, Mode=TwoWay}" />
+                                <ui:Button Content="Düz Renk Yap" Margin="0,0,8,6" Command="{Binding ApplySolidColorCommand}" />
+                            </WrapPanel>
+                            <WrapPanel Margin="0,8,0,0">
+                                <ui:Button Content="Windows Arka Plan Ayarları" Margin="0,0,8,6" Command="{Binding OpenBackgroundSettingsCommand}" />
+                                <ui:Button Content="Renkler" Margin="0,0,8,6" Command="{Binding OpenColorSettingsCommand}" />
+                                <ui:Button Content="Temalar" Margin="0,0,8,6" Command="{Binding OpenThemeSettingsCommand}" />
+                            </WrapPanel>
+                            <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,4,0,0"
+                                       Text="Slayt gösterisi ve Windows Spotlight gibi otomatik değişen arka planlar Windows Arka Plan Ayarları'ndan seçilir." />
+                        </StackPanel>
+                    </DockPanel>
+                </c:ExpanderCard>
+
+                <c:ExpanderCard Title="Tema ve Efektler"
+                                Subtitle="Koyu tema, saydamlık"
+                                HeroText="Windows'un genel görünümü. Her anahtar kayıt defterindeki ilgili değeri değiştirir ve önce yedeğini alır."
+                                Image="pack://application:,,,/Assets/Images/ekran.png">
+                    <ItemsControl ItemsSource="{Binding LookTweaks}" ItemTemplate="{StaticResource ToggleCard}" />
+                </c:ExpanderCard>
+
+                <!-- ============================ SÜRELER ============================ -->
+                <TextBlock Text="EKRAN ZAMAN AŞIMI" Style="{StaticResource SectionLabel}" />
+
+                <c:ExpanderCard Title="Ekranın Kapanma ve Uyku Süresi"
+                                Subtitle="{Binding PowerSubtitle}"
+                                HeroText="Bilgisayara dokunmadığınızda ekranın kaç dakika sonra kapanacağını ve bilgisayarın ne zaman uykuya geçeceğini belirleyin. Dizüstü bilgisayarlarda prizdeyken ve pildeyken ayrı süre verilebilir."
+                                Image="pack://application:,,,/Assets/Images/zaman.png">
+                    <c:ExpanderCard.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" Margin="0,0,10,0"
+                                             Visibility="{Binding IsPowerBusy, Converter={StaticResource BoolToVis}}" />
+                            <ui:Button Content="Süreleri Uygula" Appearance="Primary" Command="{Binding ApplyPowerCommand}" />
+                        </StackPanel>
+                    </c:ExpanderCard.Header>
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230" />
+                                <ColumnDefinition Width="190" />
+                                <ColumnDefinition Width="190" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Column="1" Text="Prizdeyken" FontWeight="SemiBold" Margin="0,0,0,6" />
+                            <TextBlock Grid.Column="2" Text="Pildeyken" FontWeight="SemiBold" Margin="0,0,0,6" />
+                            <TextBlock Grid.Row="1" Text="Ekranı kapat" VerticalAlignment="Center" />
+                            <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,0,10,8" ItemsSource="{Binding TimeoutOptions}" SelectedIndex="{Binding MonitorAcIndex, Mode=TwoWay}" />
+                            <ComboBox Grid.Row="1" Grid.Column="2" Margin="0,0,10,8" ItemsSource="{Binding TimeoutOptions}" SelectedIndex="{Binding MonitorDcIndex, Mode=TwoWay}" />
+                            <TextBlock Grid.Row="2" Text="Bilgisayarı uyut" VerticalAlignment="Center" />
+                            <ComboBox Grid.Row="2" Grid.Column="1" Margin="0,0,10,8" ItemsSource="{Binding TimeoutOptions}" SelectedIndex="{Binding SleepAcIndex, Mode=TwoWay}" />
+                            <ComboBox Grid.Row="2" Grid.Column="2" Margin="0,0,10,8" ItemsSource="{Binding TimeoutOptions}" SelectedIndex="{Binding SleepDcIndex, Mode=TwoWay}" />
+                        </Grid>
+                        <WrapPanel Margin="0,4,0,0">
+                            <ui:Button Content="Hiç Kapanmasın, Hiç Uyumasın" Margin="0,0,8,6" Command="{Binding NeverSleepCommand}" />
+                            <ui:Button Content="Windows Güç Ayarları" Margin="0,0,8,6" Command="{Binding OpenPowerSettingsCommand}" />
+                        </WrapPanel>
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,4,0,0"
+                                   Text="Masaüstü bilgisayarlarda yalnızca 'Prizdeyken' sütunu geçerlidir. Sunucu gibi sürekli açık kalması gereken (ör. muhasebe programının veritabanını tutan) bilgisayarda uyku 'Hiçbir zaman' olmalıdır; yoksa diğer bilgisayarlar bağlanamaz. Uzun işlemler (yedekleme, indirme) sırasında da uyku işlemi keser." />
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <c:ExpanderCard Title="Ekran Koruyucu"
+                                Subtitle="{Binding SaverSubtitle}"
+                                HeroText="Bilgisayar boştayken ekranda çalışan görüntü. 'Dönüşte parola sor' işaretliyse ekran koruyucudan çıkarken oturum açma ekranı gelir; böylece ekran koruyucu aynı zamanda otomatik kilit görevi görür."
+                                Image="pack://application:,,,/Assets/Images/ekran.png">
+                    <c:ExpanderCard.Header>
+                        <ui:Button Content="Uygula" Appearance="Primary" Command="{Binding ApplyScreenSaverCommand}" />
+                    </c:ExpanderCard.Header>
+                    <StackPanel>
+                        <WrapPanel>
+                            <ComboBox Width="260" Margin="0,0,8,6" ItemsSource="{Binding ScreenSavers}" SelectedItem="{Binding SelectedSaver, Mode=TwoWay}" />
+                            <TextBlock Text="Bekleme:" VerticalAlignment="Center" Margin="6,0,8,6" />
+                            <ComboBox Width="140" Margin="0,0,8,6" ItemsSource="{Binding SaverMinuteOptions}" SelectedIndex="{Binding SaverMinuteIndex, Mode=TwoWay}" />
+                        </WrapPanel>
+                        <CheckBox Content="Dönüşte parola sor (oturum açma ekranını göster)" Margin="0,4,0,8" IsChecked="{Binding SaverSecure, Mode=TwoWay}" />
+                        <WrapPanel>
+                            <ui:Button Content="Önizle" Margin="0,0,8,6" Command="{Binding PreviewScreenSaverCommand}" />
+                            <ui:Button Content="Windows Ekran Koruyucu Penceresi" Margin="0,0,8,6" Command="{Binding OpenScreenSaverDialogCommand}" />
+                        </WrapPanel>
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,4,0,0"
+                                   Text="Ekranın kapanma süresi ekran koruyucunun bekleme süresinden kısaysa ekran koruyucu hiç görünmez; ekran doğrudan kapanır." />
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <!-- ============================ KİLİT ============================ -->
+                <TextBlock Text="KİLİT VE PAROLA EKRANI" Style="{StaticResource SectionLabel}" />
+
+                <c:ExpanderCard Title="Otomatik Kilit ve Parola Sorma"
+                                Subtitle="{Binding LockSubtitle}"
+                                HeroText="Bilgisayarın başından kalktığınızda kendiliğinden kilitlenmesini, kilitliyken ekranın ne zaman kapanacağını ve uykudan uyanınca parola sorulup sorulmayacağını ayarlayın. Kilit yalnızca hesabınızda parola ya da PIN varsa işe yarar."
+                                Image="pack://application:,,,/Assets/Images/kilit.png">
+                    <c:ExpanderCard.Header>
+                        <ui:Button Content="Uygula" Appearance="Primary" Command="{Binding ApplyLockCommand}" />
+                    </c:ExpanderCard.Header>
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="290" />
+                                <ColumnDefinition Width="330" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Hareketsizlikte otomatik kilitle" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" Margin="0,0,0,8" ItemsSource="{Binding AutoLockOptions}" SelectedIndex="{Binding AutoLockIndex, Mode=TwoWay}" />
+                            <TextBlock Grid.Row="1" Text="Kilitliyken ekranı kapat" VerticalAlignment="Center" />
+                            <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,0,0,8" ItemsSource="{Binding LockDisplayOptions}" SelectedIndex="{Binding LockDisplayIndex, Mode=TwoWay}" />
+                        </Grid>
+                        <CheckBox Content="Uykudan uyanınca parola sor" Margin="0,2,0,8"
+                                  IsEnabled="{Binding WakePasswordSupported}" IsChecked="{Binding WakePassword, Mode=TwoWay}" />
+                        <WrapPanel>
+                            <ui:Button Content="Şimdi Kilitle (Win + L)" Margin="0,0,8,6" Command="{Binding LockNowCommand}" />
+                            <ui:Button Content="Parola, PIN ve Oturum Açma Seçenekleri" Margin="0,0,8,6" Command="{Binding OpenSignInOptionsCommand}" />
+                            <ui:Button Content="Kullanıcı Hesapları" Margin="0,0,8,6" Command="{Binding OpenUserAccountsCommand}" />
+                        </WrapPanel>
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,4,0,0"
+                                   Text="Otomatik kilit bilgisayar yeniden başlatılınca etkinleşir ve bu bilgisayardaki tüm kullanıcılar için geçerlidir. Parolayı ya da PIN'i değiştirmek, parmak izi ve yüz tanıma eklemek Windows'un Oturum Açma Seçenekleri sayfasından yapılır; uygulama parolanıza dokunmaz ve onu görmez. Bazı yeni dizüstü bilgisayarlarda 'uyanınca parola' seçeneği yalnızca o sayfada bulunur." />
+                    </StackPanel>
+                </c:ExpanderCard>
+
+                <c:ExpanderCard Title="Kilit Ekranı Resmi"
+                                Subtitle="{Binding LockImageSubtitle}"
+                                HeroText="Bilgisayar kilitliyken ve açılışta görünen resim. Buradan seçtiğiniz resim bu bilgisayardaki tüm kullanıcılar için sabitlenir; şirket logosu ya da duyuru görseli için uygundur. Kendi hesabınız için serbestçe değiştirmek isterseniz Windows Kilit Ekranı Ayarları'nı kullanın."
+                                Image="pack://application:,,,/Assets/Images/resim.png">
+                    <c:ExpanderCard.Header>
+                        <ui:Button Content="Windows Kilit Ekranı Ayarları" Appearance="Primary" Command="{Binding OpenLockScreenSettingsCommand}" />
+                    </c:ExpanderCard.Header>
+                    <DockPanel>
+                        <Border DockPanel.Dock="Left" Background="{StaticResource InsetBrush}" CornerRadius="8" Padding="6" Margin="0,0,16,0" VerticalAlignment="Top"
+                                Visibility="{Binding HasForcedLockImage, Converter={StaticResource BoolToVis}}">
+                            <Image Source="{Binding LockImagePath, Converter={StaticResource Thumbnail}}" Width="200" Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Border>
+                        <StackPanel>
+                            <WrapPanel>
+                                <ui:Button Content="Resim Seç ve Sabitle" Margin="0,0,8,6" Icon="{ui:SymbolIcon FolderOpen24}" Command="{Binding PickLockImageCommand}" />
+                                <ui:Button Content="Sabitlemeyi Kaldır" Margin="0,0,8,6" IsEnabled="{Binding HasForcedLockImage}" Command="{Binding RemoveLockImageCommand}" />
+                            </WrapPanel>
+                            <Border Background="{StaticResource DangerBackgroundBrush}" CornerRadius="6" Padding="12,9" Margin="0,6,0,0">
+                                <TextBlock TextWrapping="Wrap" FontSize="12.5"
+                                           Text="Sabitleme Windows'un cihaz yönetimi anahtarını kullanır. Microsoft bunu Pro, Enterprise ve Education sürümleri için belgeler; Home sürümünde ve bazı Windows 11 yapılarında etkisiz kalabilir. Resim sabitken Ayarlar'daki kilit ekranı resmi seçeneği kilitlenir; 'Sabitlemeyi Kaldır' eski hâline döndürür." />
+                            </Border>
+                        </StackPanel>
+                    </DockPanel>
+                </c:ExpanderCard>
+
+                <c:ExpanderCard Title="Kilit Ekranı Davranışı"
+                                Subtitle="Bildirimler, ipuçları, bulanıklık, kilit ekranını atlama"
+                                HeroText="Kilit ekranında neyin görüneceği. Her anahtar kayıt defterindeki ilgili değeri değiştirir ve önce yedeğini alır; tam yolları Şeffaf Regedit sekmesinde görebilirsiniz."
+                                Image="pack://application:,,,/Assets/Images/kilit.png">
+                    <ItemsControl ItemsSource="{Binding LockTweaks}" ItemTemplate="{StaticResource ToggleCard}" />
+                </c:ExpanderCard>
+            </StackPanel>
+        </ScrollViewer>
+
+        <TextBlock Grid.Row="2" Text="{Binding Status}" Style="{StaticResource StatusText}" />
+    </Grid>
+</UserControl>

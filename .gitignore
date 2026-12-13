@@ -1,0 +1,22 @@
+# Derleme çıktıları
+bin/
+obj/
+Hazir-Derlenmis/
+publish/
+*.zip
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# NuGet
+*.nupkg
+packages/
+
+# Windows
+Thumbs.db
+Desktop.ini

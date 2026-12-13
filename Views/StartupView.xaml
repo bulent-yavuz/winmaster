@@ -1,0 +1,137 @@
+<UserControl x:Class="WinMasterPro.Views.StartupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:WinMasterPro.Controls">
+    <UserControl.Resources>
+        <Style x:Key="DetailLabel" TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="0,0,12,4" />
+        </Style>
+        <Style x:Key="DetailValue" TargetType="TextBlock" BasedOn="{StaticResource Mono}">
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,14">
+            <c:AnimatedImage DockPanel.Dock="Left" Width="92" Height="92" Margin="0,0,8,0" Source="pack://application:,,,/Assets/Images/baslangic.png" />
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Başlangıç &amp; Fazlalık Analizcisi" Style="{StaticResource PageTitle}" />
+                <TextBlock Style="{StaticResource PageSubtitle}"
+                           Text="Windows açılırken çalışan her şey, geldiği yere göre dört kategoride. Hedef dosyası silinmiş kayıtlar BOZUK, gömülü imzası olmayanlar İMZASIZ rozetiyle işaretlenir." />
+            </StackPanel>
+        </DockPanel>
+
+        <DockPanel Grid.Row="1" Margin="0,0,0,12">
+            <ui:Button DockPanel.Dock="Left" Content="Yeniden Tara" Appearance="Primary" Margin="0,0,8,0"
+                       Icon="{ui:SymbolIcon ArrowSync24}"
+                       Command="{Binding ScanCommand}" />
+            <ui:ProgressRing DockPanel.Dock="Left" IsIndeterminate="True" Width="22" Height="22" Margin="0,0,10,0"
+                             Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}" />
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
+                <CheckBox Content="Yalnızca sorunlular" VerticalAlignment="Center"
+                          IsChecked="{Binding OnlyProblems, Mode=TwoWay}" />
+                <CheckBox Content="Microsoft kayıtları da" VerticalAlignment="Center" Margin="12,0,0,0"
+                          ToolTip="Değiştirdikten sonra 'Yeniden Tara' düğmesine basın."
+                          IsChecked="{Binding IncludeMicrosoft, Mode=TwoWay}" />
+            </StackPanel>
+            <ui:TextBox PlaceholderText="Ad, komut ya da yayıncı ara..."
+                        Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+        </DockPanel>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+            <ItemsControl ItemsSource="{Binding Groups}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <c:ExpanderCard Title="{Binding Name}"
+                                        Subtitle="{Binding Subtitle}"
+                                        HeroText="{Binding Description}"
+                                        Image="{Binding Image, Converter={StaticResource ImageKey}}"
+                                        IsExpanded="{Binding IsExpanded, Mode=TwoWay}">
+                            <ItemsControl ItemsSource="{Binding Items}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <c:ExpanderCard Style="{StaticResource ItemCard}"
+                                                        Title="{Binding Name}"
+                                                        Subtitle="{Binding Publisher}"
+                                                        Image="{Binding Image, Converter={StaticResource ImageKey}}">
+                                            <c:ExpanderCard.Header>
+                                                <Border Style="{StaticResource StateBadge}">
+                                                    <TextBlock Text="{Binding BadgeText}" Style="{StaticResource StateBadgeText}" />
+                                                </Border>
+                                            </c:ExpanderCard.Header>
+
+                                            <StackPanel>
+                                                <Grid Margin="0,0,0,8">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="Auto" />
+                                                        <RowDefinition Height="Auto" />
+                                                        <RowDefinition Height="Auto" />
+                                                        <RowDefinition Height="Auto" />
+                                                        <RowDefinition Height="Auto" />
+                                                    </Grid.RowDefinitions>
+                                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Kaynak" Style="{StaticResource DetailLabel}" />
+                                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SourceText}" Style="{StaticResource DetailValue}" />
+                                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Konum" Style="{StaticResource DetailLabel}" />
+                                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Location}" Style="{StaticResource DetailValue}" />
+                                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Komut" Style="{StaticResource DetailLabel}" />
+                                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Command}" Style="{StaticResource DetailValue}" />
+                                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Dosya" Style="{StaticResource DetailLabel}" />
+                                                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding FilePath}" Style="{StaticResource DetailValue}" />
+                                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="İmza / Etki" Style="{StaticResource DetailLabel}" />
+                                                    <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource DetailValue}">
+                                                        <Run Text="{Binding SignatureText, Mode=OneWay}" />
+                                                        <Run Text="  •  tahmini etki: " Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                                        <Run Text="{Binding Impact, Mode=OneWay}" />
+                                                    </TextBlock>
+                                                </Grid>
+                                                <WrapPanel>
+                                                    <ui:Button Content="{Binding ToggleText}" Appearance="Primary" Margin="0,0,8,6"
+                                                               Command="{Binding DataContext.ToggleEnabledCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                               CommandParameter="{Binding}" />
+                                                    <ui:Button Content="Kaydı Sil (yedekleyerek)" Appearance="Danger" Margin="0,0,8,6"
+                                                               Icon="{ui:SymbolIcon Delete24}"
+                                                               Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                               CommandParameter="{Binding}" />
+                                                    <ui:Button Content="Dosya Konumunu Aç" Margin="0,0,8,6"
+                                                               Icon="{ui:SymbolIcon FolderOpen24}"
+                                                               Command="{Binding DataContext.OpenFileLocationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                               CommandParameter="{Binding}" />
+                                                    <ui:Button Content="Kaynağında Göster" Margin="0,0,8,6"
+                                                               Icon="{ui:SymbolIcon Open24}"
+                                                               Command="{Binding DataContext.OpenSourceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                               CommandParameter="{Binding}" />
+                                                    <ui:Button Content="Komutu Kopyala" Margin="0,0,8,6"
+                                                               Icon="{ui:SymbolIcon Copy24}"
+                                                               Command="{Binding DataContext.CopyCommandLineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                               CommandParameter="{Binding}" />
+                                                </WrapPanel>
+                                            </StackPanel>
+                                        </c:ExpanderCard>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </c:ExpanderCard>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <DockPanel Grid.Row="3">
+            <TextBlock DockPanel.Dock="Right" Text="{Binding SummaryText}" Style="{StaticResource StatusText}" Margin="16,8,0,0" />
+            <TextBlock Text="{Binding Status}" Style="{StaticResource StatusText}" />
+        </DockPanel>
+    </Grid>
+</UserControl>
